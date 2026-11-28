@@ -1,0 +1,16 @@
+data/*
+submit_*
+__pycache__
+.vscode/*
+.ipynb_checkpoints/*
+machine.file.*
+outfile.txt
+errorfile.txt
+*.swp
+wandb/
+ReplacingFerritin_Tests/
+*/.ipynb_checkpoints/*
+TPOT_Optimisation/*
+notebooks/*
+outs/*
+*.log

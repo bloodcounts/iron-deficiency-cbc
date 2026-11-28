@@ -1,0 +1,30 @@
+# Pipeline parameters. Every path below is a placeholder: the real locations on
+# our institutional storage have been replaced with `/path/to/...` for this
+# release, since the directory layout of the secure environment is not ours to
+# publish and is not needed to understand the analysis. Only the file names and
+# the role each input plays are informative here. To run the pipeline, point
+# these at your own copy of the (access-controlled) inputs -- see readme.txt,
+# "No data is included".
+
+interval: /path/to/data/INTERVAL
+strides: /path/to/data/STRIDES/FBC_data
+out_dir: /path/to/outputs
+interval_haas_folder: /path/to/data/INTERVAL/HAAS_processed
+strides_haas_folder: /path/to/data/STRIDES/FBC_data/decrypted/STRIDES_SimonDecrypted/STRIDES
+strides_transformed_folder: /path/to/data/STRIDES/FBC_data/processed_decrypted/transformed_to_INTERVAL36
+dataset: INTERVAL
+outlier_MAD_threshold: 8.0
+interval_export: /path/to/data/INTERVAL/INTERVALdata_14MAY2020.csv
+interval_decrypt_export_linkage: /path/to/data/INTERVAL/linkingtable_UPDATED.csv
+willtable: /path/to/data/INTERVAL/will_linkagetable.csv
+interval_machine_linkage: /path/to/data/INTERVAL/linkingtable_UPDATED.csv
+interval_raw_rbc_embeddings: /path/to/outputs/INTERVAL_raw_rbc_embeddings.csv
+ferr_threshold: 15
+interval_raw_ret_pltf: /path/to/outputs/INTERVAL_raw_RET_PLTF.csv
+interval_raw_flowcyto: /path/to/outputs/INTERVAL_raw_flowcyto.csv
+interval_ferritin_pgs: /path/to/data/INTERVAL/INTERVAL_Ferritin_PGS.tsv
+interval_fbc_pgs: /path/to/data/INTERVAL/INTERVAL_FBC_PGS.csv
+interval_omicsmap: /path/to/data/INTERVAL/INTERVAL_OmicsMap_20200514.csv
+interval_dosages: /path/to/data/INTERVAL/INTERVAL_affymetrixID_PGS_variantdosages.tsv
+interval_dosages_epicov_id: /path/to/data/INTERVAL/INTERVAL_EpiCovID_PGS_variantdosages.csv
+interval_hfe_gt: /path/to/data/INTERVAL/INTERVAL_HFE_GT.tsv

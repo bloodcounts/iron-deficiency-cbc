@@ -1,0 +1,4457 @@
+schema: '2.0'
+stages:
+  data_query:
+    cmd: python import_rich_INTERVAL.py
+    deps:
+    - path: import_rich_INTERVAL.py
+      hash: md5
+      md5: a29f46d79f25650c8f116540ff9953f9
+      size: 14200
+    params:
+      params.yaml:
+        interval_export: 
+          /path/to/secure_enclave/INTERVALdata_14MAY2020.csv
+        interval_machine_linkage: 
+          /path/to/secure_enclave/meta_table.tsv
+        out_dir: /path/to/outputs
+    outs:
+    - path: 
+        /path/to/outputs/data/INTERVAL_queried.crypt
+      hash: md5
+      md5: b1f2d7ab5f706298f9a94fca331e7954
+      size: 19684684
+  data_preprocessing:
+    cmd: python scripts/preprocess_rich_INTERVAL.py
+    deps:
+    - path: data/INTERVAL_queried.crypt
+      hash: md5
+      md5: dbb52e8f022dd2f338d12693aa0421cc
+      size: 22464888
+    - path: scripts/_feature_lists.py
+      hash: md5
+      md5: 0814123d67a6242db57aff7ff232bbcf
+      size: 18435
+    - path: scripts/_utils.py
+      hash: md5
+      md5: 94b4a0fb8595515958c15769b80fdfa9
+      size: 9624
+    - path: scripts/preprocess_rich_INTERVAL.py
+      hash: md5
+      md5: ca52794f28c3ea30582c68443747af29
+      size: 7495
+    outs:
+    - path: data/INTERVAL_preprocessed.crypt
+      hash: md5
+      md5: c23dc580ec42cfbf882574d137c4dec6
+      size: 22650572
+    - path: experimental_outputs/normal_ranges_newdonors.yaml
+      hash: md5
+      md5: 6c4be52d02a2eca7bcb219fa8cd9ea4d
+      size: 41467
+  make_ID_at_baseline_plots:
+    cmd: python scripts/make_ID_at_baseline_plots.py
+    deps:
+    - path: data/INTERVAL_preprocessed.crypt
+      hash: md5
+      md5: 3933cbdbbf07ac27795fe3fb2316adb9
+      size: 30234636
+    - path: scripts/make_ID_at_baseline_plots.py
+      hash: md5
+      md5: 886e90eb0f4246e6a0980e3b5ff470e6
+      size: 2438
+    outs:
+    - path: figures/hepcidin_at_baseline.pdf
+      hash: md5
+      md5: 20554bee4a7bb534742b977a33fc15c0
+      size: 14440
+    - path: figures/hepcidin_at_baseline_crp.pdf
+      hash: md5
+      md5: 87299454a9f6fad8d59f1cd5735523a7
+      size: 16055
+    - path: figures/iron_status_at_baseline.pdf
+      hash: md5
+      md5: c84f33490f91fe95eb908de5a7ceff14
+      size: 23012
+  make_ID_at_baseline_tables:
+    cmd: python scripts/make_ID_at_baseline_tables.py
+    deps:
+    - path: data/INTERVAL_preprocessed.crypt
+      hash: md5
+      md5: 50869f7b0629c84d532b9b1eaaa84acb
+      size: 31203320
+    - path: scripts/_feature_lists.py
+      hash: md5
+      md5: 49fec1ebf8237e94217a78c968947757
+      size: 17611
+    - path: scripts/_utils.py
+      hash: md5
+      md5: f6b25db72a1e55a5178619ca287287ea
+      size: 8783
+    - path: scripts/make_ID_at_baseline_tables.py
+      hash: md5
+      md5: 4f1de93668b266bcbc7350efd531ea15
+      size: 9827
+  normalranges_screening:
+    cmd: python scripts/normalranges_screening.py
+    deps:
+    - path: data/INTERVAL_preprocessed.crypt
+      hash: md5
+      md5: c23dc580ec42cfbf882574d137c4dec6
+      size: 22650572
+    - path: scripts/_feature_lists.py
+      hash: md5
+      md5: 0814123d67a6242db57aff7ff232bbcf
+      size: 18435
+    - path: scripts/_utils.py
+      hash: md5
+      md5: 94b4a0fb8595515958c15769b80fdfa9
+      size: 9624
+    - path: scripts/normalranges_screening.py
+      hash: md5
+      md5: d718b40c8e7712dca292ef0527f57857
+      size: 2732
+  current_screening_methods:
+    cmd: python current_screening.py
+    deps:
+    - path: 
+        /path/to/outputs/data/INTERVAL_preprocessed.crypt
+      hash: md5
+      md5: c1aab1a0efc8addd3bfc6e95c455bc7f
+      size: 44551460
+    - path: current_screening.py
+      hash: md5
+      md5: 9765573e6f49bd4ed1977456596b9eaf
+      size: 15397
+    - path: irondef_helpers/_feature_lists.py
+      hash: md5
+      md5: 2bf8ff947bce812cd1110659328467a9
+      size: 16800
+    - path: irondef_helpers/utils.py
+      hash: md5
+      md5: aa79f41fa6200e0efa457c4c04799a37
+      size: 13751
+    outs:
+    - path: ../outs/experimental_outputs/sensspec.pkl
+      hash: md5
+      md5: 471617535553aaff0e441116cfb7aaab
+      size: 852
+    - path: ../outs/experimental_outputs/sensspec.txt
+      hash: md5
+      md5: ab8e32d6318e43067a18d91a3a597cc3
+      size: 681
+    - path: ../outs/figures/HGB_ferrlessthan15_violin.pdf
+      hash: md5
+      md5: 18e60227d224fcdaced56015aacff490
+      size: 16947
+    - path: ../outs/figures/MCH_ferrlessthan15_violin.pdf
+      hash: md5
+      md5: 5a08a0893186aa914dbaa7b57fb5d2e4
+      size: 13182
+    - path: ../outs/figures/MCV_ferrlessthan15_violin.pdf
+      hash: md5
+      md5: d4c964e155b46a509016bcc5f8fa96dd
+      size: 12265
+  bmi_plots:
+    cmd: python bmi_plots.py
+    deps:
+    - path: 
+        /path/to/outputs/data/INTERVAL_preprocessed.crypt
+      hash: md5
+      md5: c1aab1a0efc8addd3bfc6e95c455bc7f
+      size: 44551460
+    - path: bmi_plots.py
+      hash: md5
+      md5: 64eb44b0c62290d69460fef12d8e25f6
+      size: 5577
+    - path: irondef_helpers/utils.py
+      hash: md5
+      md5: aa79f41fa6200e0efa457c4c04799a37
+      size: 13751
+    outs:
+    - path: ../outs/figures/ferritin_bmi_hgbdrops_24M.pdf
+      hash: md5
+      md5: 5f7f66a05a3673731bfed3dcaca9c62c
+      size: 11831
+  ML_modelling:
+    cmd: python ML_modelling.py
+    deps:
+    - path: ../outs/experimental_outputs/sensspec.pkl
+      hash: md5
+      md5: 471617535553aaff0e441116cfb7aaab
+      size: 852
+    - path: 
+        /path/to/outputs/data/INTERVAL_preprocessed.crypt
+      hash: md5
+      md5: c1aab1a0efc8addd3bfc6e95c455bc7f
+      size: 44551460
+    - path: ML_modelling.py
+      hash: md5
+      md5: fb9148f381712c3deb5aa0099fee999d
+      size: 22889
+    - path: irondef_helpers/_feature_lists.py
+      hash: md5
+      md5: 2bf8ff947bce812cd1110659328467a9
+      size: 16800
+    - path: irondef_helpers/utils.py
+      hash: md5
+      md5: aa79f41fa6200e0efa457c4c04799a37
+      size: 13751
+    outs:
+    - path: ../outs/figures/feature_importance_R-FBC_24m_hgbdrop.pdf
+      hash: md5
+      md5: 6636c80eca986020f63a95a96e7ee769
+      size: 14734
+    - path: ../outs/figures/feature_importance_R-FBC_long.pdf
+      hash: md5
+      md5: 20755b91e7734181bdc9807908ff3e86
+      size: 15637
+    - path: ../outs/figures/rocs_multiplemodels.pdf
+      hash: md5
+      md5: 2b54db05f1db70fcc9fd592fdbe805be
+      size: 24122
+    - path: ../outs/figures/rocs_multiplemodels_hgbdrop.pdf
+      hash: md5
+      md5: b4716f73f8ca360e18bab34da0c416c1
+      size: 24246
+    - path: ../outs/models/HD-FBC_24m.json
+      hash: md5
+      md5: a033a006fedc338dc9057de5c33e1fcd
+      size: 517341
+    - path: ../outs/models/HD-FBC_long.json
+      hash: md5
+      md5: fd68692a10285548379bed13b19ae3a5
+      size: 491801
+    - path: ../outs/text_outs/thresholds.yaml
+      hash: md5
+      md5: 7e709aedaec0d170d112d08b8cb0dcab
+      size: 63
+  keygroups_comparison:
+    cmd: python scripts/keygroups_comparison.py
+    deps:
+    - path: data/INTERVAL_preprocessed.crypt
+      hash: md5
+      md5: c23dc580ec42cfbf882574d137c4dec6
+      size: 22650572
+    - path: models/HD-FBC_24m.json
+      hash: md5
+      md5: 27bd74e45506542f0ecc8e3abcefa734
+      size: 324193
+    - path: scripts/_feature_lists.py
+      hash: md5
+      md5: 0814123d67a6242db57aff7ff232bbcf
+      size: 18435
+    - path: scripts/_utils.py
+      hash: md5
+      md5: 94b4a0fb8595515958c15769b80fdfa9
+      size: 9624
+    - path: scripts/keygroups_comparison.py
+      hash: md5
+      md5: 56ada4acdb23ec917afe4ed54ab71849
+      size: 9234
+    - path: text_outs/thresholds.yaml
+      hash: md5
+      md5: 904a0b1579a3335db71586ede1b07799
+      size: 63
+  measured_parameters_distributions:
+    cmd: python scripts/measured_parameters.py
+    deps:
+    - path: data/INTERVAL_preprocessed.crypt
+      hash: md5
+      md5: c23dc580ec42cfbf882574d137c4dec6
+      size: 22650572
+    - path: scripts/measured_parameters.py
+      hash: md5
+      md5: 2cf6f225de99ec4a74ad0dfdc6574c18
+      size: 3745
+    outs:
+    - path: figures/ferritin_crp_joint_dist.pdf
+      hash: md5
+      md5: b1e34a81d360e8e0f78c8cf075e2ec9c
+      size: 40412
+    - path: figures/ferritin_dist_24m.pdf
+      hash: md5
+      md5: f523bca815a6440b104c9ded3e386252
+      size: 19501
+    - path: figures/ferritin_dist_48m.pdf
+      hash: md5
+      md5: 2b8179039053e9ada3c34feee9023c23
+      size: 18679
+    - path: figures/ferritin_dist_bl.pdf
+      hash: md5
+      md5: dfdee52b7c35da4a37b51c9cd8013bb4
+      size: 19368
+    - path: figures/ferritin_hepcidin_joint_dist_bl.pdf
+      hash: md5
+      md5: b012919e863043d8bc3b02693ddc3588
+      size: 38985
+    - path: figures/hepcidin_dist_24m.pdf
+      hash: md5
+      md5: 8f1debfa19c20baf9845f6ac376028a9
+      size: 16341
+    - path: figures/hepcidin_dist_bl.pdf
+      hash: md5
+      md5: 2f39dd7cfd82a32ed867ca290b08e997
+      size: 19464
+  goto_directory:
+    cmd: cd scripts
+  clinical_clean:
+    cmd: python clinical_clean_INTERVAL.py
+    deps:
+    - path: 
+        /path/to/outputs/data/INTERVAL_queried.crypt
+      hash: md5
+      md5: ad97a2d52cab2e8297049be9f956a421
+      size: 45651108
+    - path: clinical_clean_INTERVAL.py
+      hash: md5
+      md5: cf17745ba10eabd849520a171da1e09f
+      size: 10377
+    - path: irondef_helpers/_feature_lists.py
+      hash: md5
+      md5: 2bf8ff947bce812cd1110659328467a9
+      size: 16800
+    - path: irondef_helpers/gam_functions.py
+      hash: md5
+      md5: 654cab47ea589111e5d7501b0c42a4b7
+      size: 3031
+    - path: irondef_helpers/utils.py
+      hash: md5
+      md5: aa79f41fa6200e0efa457c4c04799a37
+      size: 13751
+    params:
+      params.yaml:
+        out_dir: /path/to/outputs
+        outlier_MAD_threshold: 8.0
+    outs:
+    - path: 
+        /path/to/outputs/data/INTERVAL_clean.crypt
+      hash: md5
+      md5: 613099c6e7e940090cb016e4c316b243
+      size: 43970168
+  technical_clean:
+    cmd: python technical_clean.py
+    deps:
+    - path: irondef_helpers/utils.py
+      hash: md5
+      md5: aa79f41fa6200e0efa457c4c04799a37
+      size: 13751
+    - path: technical_clean.py
+      hash: md5
+      md5: 622bb2e6faa4aaee6f4344b717112cd6
+      size: 25810
+    params:
+      params.yaml:
+        dataset: INTERVAL
+        out_dir: /path/to/outputs
+    outs:
+    - path: 
+        /path/to/outputs/data/INTERVAL_decrypted.crypt
+      hash: md5
+      md5: bd037394148b96360f2a912cb351e759
+      size: 28799756
+  import_decrypted_INTERVAL:
+    cmd: python import_decrypted_INTERVAL.py
+    deps:
+    - path: 
+        /path/to/outputs/data/INTERVAL_decrypted.crypt
+      hash: md5
+      md5: bd037394148b96360f2a912cb351e759
+      size: 28799756
+    - path: import_decrypted_INTERVAL.py
+      hash: md5
+      md5: 92c21bc05eb06c1898d216926678a77c
+      size: 20427
+    params:
+      params.yaml:
+        interval_decrypt_export_linkage: /path/to/data/INTERVAL/linkingtable_UPDATED.csv
+        interval_export: 
+          /path/to/secure_enclave/INTERVALdata_14MAY2020.csv
+        out_dir: /path/to/outputs
+    outs:
+    - path: 
+        /path/to/outputs/data/INTERVAL_queried.crypt
+      hash: md5
+      md5: ad97a2d52cab2e8297049be9f956a421
+      size: 45651108
+  adding_useful_columns:
+    cmd: python preprocess_rich_INTERVAL.py
+    deps:
+    - path: 
+        /path/to/outputs/data/INTERVAL_clean.crypt
+      hash: md5
+      md5: 613099c6e7e940090cb016e4c316b243
+      size: 43970168
+    - path: irondef_helpers/_feature_lists.py
+      hash: md5
+      md5: 2bf8ff947bce812cd1110659328467a9
+      size: 16800
+    - path: irondef_helpers/utils.py
+      hash: md5
+      md5: aa79f41fa6200e0efa457c4c04799a37
+      size: 13751
+    - path: preprocess_rich_INTERVAL.py
+      hash: md5
+      md5: d5d5dc6441988385a18723e5f4a6b2d4
+      size: 8111
+    params:
+      params.yaml:
+        out_dir: /path/to/outputs
+    outs:
+    - path: 
+        /path/to/outputs/data/INTERVAL_preprocessed.crypt
+      hash: md5
+      md5: c1aab1a0efc8addd3bfc6e95c455bc7f
+      size: 44551460
+  Add metainfo to export INTERVAL:
+    cmd: python -m irondeficiency.scripts.import_rich_INTERVAL
+    deps:
+    - path: irondeficiency/scripts/import_rich_INTERVAL.py
+      hash: md5
+      md5: 24f12837f024a904d1f622c6625db53b
+      size: 20648
+    params:
+      params.yaml:
+        interval_export: /path/to/data/INTERVAL/INTERVALdata_14MAY2020.csv
+        interval_machine_linkage: /path/to/data/INTERVAL/linkingtable_UPDATED.csv
+        out_dir: /path/to/outputs
+    outs:
+    - path: 
+        /path/to/outputs/data/INTERVAL_queried_export.crypt
+      hash: md5
+      md5: 18a392d6b3d6ed975c3eac72157d58b6
+      size: 19669604
+    - path: outs/preprocessing_prisma/interval_export/01_import_INTERVAL_export_shape.json
+      hash: md5
+      md5: 5f3e63267f6474ba5877d96fffd63d57
+      size: 416718
+  Clean decrypted Sysmex data:
+    cmd: python -m irondeficiency.scripts.technical_clean --dataset INTERVAL
+    deps:
+    - path: irondeficiency/scripts/technical_clean.py
+      hash: md5
+      md5: 98219d4b8e5fec7f405d3f7aa266e114
+      size: 19217
+    - path: irondeficiency/utils.py
+      hash: md5
+      md5: c0c77363b3900369a76f5f148ae7846e
+      size: 12184
+    params:
+      params.yaml:
+        dataset: INTERVAL
+        out_dir: /path/to/outputs
+    outs:
+    - path: 
+        /path/to/outputs/data/INTERVAL_decrypted.crypt
+      hash: md5
+      md5: 983a79c62fab57d597f5561c6b2d7f5d
+      size: 28799096
+  Add metainfo to decrypted INTERVAL:
+    cmd: python -m irondeficiency.scripts.import_decrypted_INTERVAL
+    deps:
+    - path: 
+        /path/to/outputs/INTERVAL_raw_rbc_embeddings.csv
+      hash: md5
+      md5: cca060e692162f0122633b67da9ae940
+      size: 12554645
+    - path: 
+        /path/to/outputs/data/XN_SAMPLE_processed_INTERVAL_20250406_120836.csv
+      hash: md5
+      md5: b3e313739a5097a1688450698d194f93
+      size: 159902116
+    - path: irondeficiency/scripts/import_decrypted_INTERVAL.py
+      hash: md5
+      md5: 7277fcc1669b843c61a73bd985d9bb4c
+      size: 26847
+    params:
+      params.yaml:
+        interval_decrypt_export_linkage: /path/to/data/INTERVAL/linkingtable_UPDATED.csv
+        interval_export: /path/to/data/INTERVAL/INTERVALdata_14MAY2020.csv
+        interval_raw_rbc_embeddings: 
+          /path/to/outputs/INTERVAL_raw_rbc_embeddings.csv
+        interval_raw_ret_pltf: 
+          /path/to/outputs/INTERVAL_raw_RET_PLTF.csv
+        out_dir: /path/to/outputs
+        willtable: /path/to/data/INTERVAL/will_linkagetable.csv
+    outs:
+    - path: 
+        /path/to/outputs/data/INTERVAL_queried_decrypted.crypt
+      hash: md5
+      md5: 2fe32f78e978e5aa9960b200a567ab59
+      size: 190977956
+  Export - remove unreliable samples and GAM-adjust:
+    cmd: python -m irondeficiency.scripts.clinical_clean_INTERVAL --type=export
+    deps:
+    - path: 
+        /path/to/outputs/data/INTERVAL_queried_export.crypt
+      hash: md5
+      md5: 18a392d6b3d6ed975c3eac72157d58b6
+      size: 19669604
+    - path: irondeficiency/_feature_lists_export.py
+      hash: md5
+      md5: 4171cb630ce7c176df94b5ef5c8cb7ad
+      size: 6685
+    - path: irondeficiency/gam_functions.py
+      hash: md5
+      md5: 654cab47ea589111e5d7501b0c42a4b7
+      size: 3031
+    - path: irondeficiency/scripts/clinical_clean_INTERVAL.py
+      hash: md5
+      md5: a6af8606d9789600323fe2e8e8960b00
+      size: 18835
+    - path: irondeficiency/utils.py
+      hash: md5
+      md5: c0c77363b3900369a76f5f148ae7846e
+      size: 12184
+    params:
+      params.yaml:
+        out_dir: /path/to/outputs
+        outlier_MAD_threshold: 8.0
+    outs:
+    - path: 
+        /path/to/outputs/data/INTERVAL_clean_export.crypt
+      hash: md5
+      md5: 0b5b4bf3f0e0005c5f88884a0294f474
+      size: 81888356
+    - path: outs/preprocessing_prisma/interval_export/02_clinical_clean_INTERVAL_shape.json
+      hash: md5
+      md5: f3c68b6da7e106d00bc90d936aec3a20
+      size: 176961
+  Export - Add derived columns to INTERVAL data:
+    cmd: python -m irondeficiency.scripts.preprocess_rich_INTERVAL --type=export
+    deps:
+    - path: 
+        /path/to/outputs/data/INTERVAL_clean_export.crypt
+      hash: md5
+      md5: 0b5b4bf3f0e0005c5f88884a0294f474
+      size: 81888356
+    - path: irondeficiency/_feature_lists_export.py
+      hash: md5
+      md5: 4171cb630ce7c176df94b5ef5c8cb7ad
+      size: 6685
+    - path: irondeficiency/scripts/preprocess_rich_INTERVAL.py
+      hash: md5
+      md5: 9e0ff6daa50667a776274034c5833edc
+      size: 24171
+    - path: irondeficiency/utils.py
+      hash: md5
+      md5: c0c77363b3900369a76f5f148ae7846e
+      size: 12184
+    params:
+      params.yaml:
+        out_dir: /path/to/outputs
+    outs:
+    - path: 
+        /path/to/outputs/data/INTERVAL_preprocessed_export.crypt
+      hash: md5
+      md5: cd2948eea4c70d710409322ee28228e6
+      size: 122601740
+    - path: outs/preprocessing_prisma/interval_export/03_add_derived_columns_shape.json
+      hash: md5
+      md5: 604b0423a90f1a110af847ad6efeaffc
+      size: 475482
+  Decrypted - remove unreliable samples and GAM-adjust:
+    cmd: python -m irondeficiency.scripts.clinical_clean_INTERVAL --type=decrypted
+    deps:
+    - path: 
+        /path/to/outputs/data/INTERVAL_queried_decrypted.crypt
+      hash: md5
+      md5: 2fe32f78e978e5aa9960b200a567ab59
+      size: 190977956
+    - path: irondeficiency/_feature_lists_decrypted.py
+      hash: md5
+      md5: e735efb1f013eab920fadc8f2f336303
+      size: 60994
+    - path: irondeficiency/gam_functions.py
+      hash: md5
+      md5: 654cab47ea589111e5d7501b0c42a4b7
+      size: 3031
+    - path: irondeficiency/scripts/clinical_clean_INTERVAL.py
+      hash: md5
+      md5: a6af8606d9789600323fe2e8e8960b00
+      size: 18835
+    - path: irondeficiency/utils.py
+      hash: md5
+      md5: c0c77363b3900369a76f5f148ae7846e
+      size: 12184
+    params:
+      params.yaml:
+        out_dir: /path/to/outputs
+        outlier_MAD_threshold: 8.0
+    outs:
+    - path: 
+        /path/to/outputs/data/INTERVAL_clean_decrypted.crypt
+      hash: md5
+      md5: 73405819ce383f6290d644205c6c2e2f
+      size: 262504676
+  Decrypted - Add derived columns to INTERVAL data:
+    cmd: python -m irondeficiency.scripts.preprocess_rich_INTERVAL --type=decrypted
+    deps:
+    - path: 
+        /path/to/outputs/data/INTERVAL_clean_decrypted.crypt
+      hash: md5
+      md5: 73405819ce383f6290d644205c6c2e2f
+      size: 262504676
+    - path: irondeficiency/_feature_lists_decrypted.py
+      hash: md5
+      md5: e735efb1f013eab920fadc8f2f336303
+      size: 60994
+    - path: irondeficiency/scripts/preprocess_rich_INTERVAL.py
+      hash: md5
+      md5: 9e0ff6daa50667a776274034c5833edc
+      size: 24171
+    - path: irondeficiency/utils.py
+      hash: md5
+      md5: c0c77363b3900369a76f5f148ae7846e
+      size: 12184
+    params:
+      params.yaml:
+        out_dir: /path/to/outputs
+    outs:
+    - path: 
+        /path/to/outputs/data/INTERVAL_preprocessed_decrypted.crypt
+      hash: md5
+      md5: b03934476d5f5513240b3f9b95e84af2
+      size: 324384376
+  Current screening methods:
+    cmd: python -m irondeficiency.scripts.current_screening --type=export
+    deps:
+    - path: 
+        /path/to/outputs/data/INTERVAL_preprocessed_export.crypt
+      hash: md5
+      md5: cd2948eea4c70d710409322ee28228e6
+      size: 122601740
+    - path: irondeficiency/_feature_lists_export.py
+      hash: md5
+      md5: 4171cb630ce7c176df94b5ef5c8cb7ad
+      size: 6685
+    - path: irondeficiency/scripts/current_screening.py
+      hash: md5
+      md5: ca8c617e4dca2a3d869a62b31f70dc17
+      size: 17311
+    - path: irondeficiency/utils.py
+      hash: md5
+      md5: c0c77363b3900369a76f5f148ae7846e
+      size: 12184
+    outs:
+    - path: outs/csv_outs/sensspec.csv
+      hash: md5
+      md5: 3509c9b130d17d62e98af01f0858585a
+      size: 640
+    - path: outs/experimental_outputs/sensspec.pkl
+      hash: md5
+      md5: 86fabe8980b4bc863e95b0fc6ed29b47
+      size: 853
+    - path: outs/experimental_outputs/sensspec.txt
+      hash: md5
+      md5: 958efc3333f22e4a1749e769ae3f4300
+      size: 672
+    - path: outs/figures/HGB_ferrlessthan15_violin.pdf
+      hash: md5
+      md5: c5f236a6de645b03d608af834a9bd89c
+      size: 16709
+    - path: outs/figures/MCH_ferrlessthan15_violin.pdf
+      hash: md5
+      md5: 22596fbcd42599320a3495d404337df6
+      size: 13349
+    - path: outs/figures/MCV_ferrlessthan15_violin.pdf
+      hash: md5
+      md5: 37fdf1531b2c6371d3ba567b42436df7
+      size: 12654
+  BMI plots:
+    cmd: python -m irondeficiency.scripts.bmi_plots --type=export
+    deps:
+    - path: 
+        /path/to/outputs/data/INTERVAL_preprocessed_export.crypt
+      hash: md5
+      md5: cd2948eea4c70d710409322ee28228e6
+      size: 122601740
+    - path: irondeficiency/scripts/bmi_plots.py
+      hash: md5
+      md5: 9fd9c9c4f155ce77e29422051cd67bd3
+      size: 6028
+    - path: irondeficiency/utils.py
+      hash: md5
+      md5: c0c77363b3900369a76f5f148ae7846e
+      size: 12184
+    outs:
+    - path: outs/figures/ferritin_bmi_hgbdrops_24M.pdf
+      hash: md5
+      md5: 13886a2a65bc5ebe86854530c9b89ab3
+      size: 11305
+  ML modelling:
+    cmd: python -m irondeficiency.scripts.ML_modelling --type=decrypted
+    deps:
+    - path: 
+        /path/to/outputs/data/INTERVAL_preprocessed_decrypted.crypt
+      hash: md5
+      md5: 0f2dd795919593f13d8e2c47c7f732de
+      size: 146766412
+    - path: 
+        /path/to/outputs/data/INTERVAL_preprocessed_export.crypt
+      hash: md5
+      md5: 53e1871f7d5c3ffcad5e3df68d6d6132
+      size: 78558244
+    - path: irondeficiency/_feature_lists_decrypted.py
+      hash: md5
+      md5: d6378cc921bd9f29989f2181029687b4
+      size: 14986
+    - path: irondeficiency/_feature_lists_export.py
+      hash: md5
+      md5: 9cecadad456dc61db6fc3516a27fc998
+      size: 6610
+    - path: irondeficiency/models.py
+      hash: md5
+      md5: c1c8d6deb6884f7e21ae5968bfc7c28e
+      size: 24876
+    - path: irondeficiency/scripts/ML_modelling.py
+      hash: md5
+      md5: 8486943c39a044c0855e95c8b26128a5
+      size: 31203
+    - path: irondeficiency/utils.py
+      hash: md5
+      md5: 6f505217b520202c5f662645e8784c4b
+      size: 11470
+    - path: outs/experimental_outputs/sensspec.pkl
+      hash: md5
+      md5: b38d5742c046f6768dec8c4d9ea5a740
+      size: 852
+    outs:
+    - path: outs/figures/ferritin_confidence_boxplot_R-FBC.pdf
+      hash: md5
+      md5: 08784cebe1f9ab7891f32378fb1dda42
+      size: 14136
+    - path: outs/figures/rocs_multiplemodels.pdf
+      hash: md5
+      md5: b6cf6c5672827318782c167b9510babf
+      size: 25607
+    - path: outs/figures/rocs_multiplemodels_hgbdrop.pdf
+      hash: md5
+      md5: 24dbd2b1e278a45d52956ca4450fdabd
+      size: 28303
+    - path: outs/models/HD-FBC_24m.json
+      hash: md5
+      md5: f391f222b7c08a6f5ef43b58577f1a46
+      size: 3167438
+    - path: outs/models/HD-FBC_long.json
+      hash: md5
+      md5: ddb896c9d0be70448a69dc4fec697552
+      size: 12434243
+    - path: outs/text_outs/thresholds.yaml
+      hash: md5
+      md5: f46a5c65084650e6b58ca0a5be066d4f
+      size: 63
+  Investigate INTERVAL dropouts:
+    cmd: python -m irondeficiency.scripts.investigate_dropouts --type=export
+    deps:
+    - path: 
+        /path/to/outputs/data/INTERVAL_preprocessed_export.crypt
+      hash: md5
+      md5: f751585a63a50c696dd252c154eb8de3
+      size: 122748708
+    - path: irondeficiency/scripts/investigate_dropouts.py
+      hash: md5
+      md5: 3fc45d9aee32dfef3f2e5e52ffda5f7c
+      size: 26340
+    outs:
+    - path: outs/csv_outs/dropout_statistics_female.csv
+      hash: md5
+      md5: 612dfd462e57603d9ab1a967a8d3cc75
+      size: 464
+    - path: outs/csv_outs/dropout_statistics_male.csv
+      hash: md5
+      md5: 2f569ff440cbb3ad218f02c767352206
+      size: 459
+  Write CSVs into Excel Spreadsheet:
+    cmd: python -m irondeficiency.scripts.to_excel
+    deps:
+    - path: irondeficiency/scripts/to_excel.py
+      hash: md5
+      md5: 68354c274659b967efee0310d0828640
+      size: 907
+    - path: outs/csv_outs/CUH_database_structure.csv
+      hash: md5
+      md5: f94c5e9f7e79113dd37dcbf87a8bb247
+      size: 6176
+    - path: outs/csv_outs/X_test_HD-FBC.csv
+      hash: md5
+      md5: ae5ebf54ed4f56c2e6f0d1304932f6b5
+      size: 25814862
+    - path: outs/csv_outs/debug_proba_bins_mlp_ferrlow_bl.csv
+      hash: md5
+      md5: 4b9900abb9fb2e77232c600b68175c68
+      size: 205
+    - path: outs/csv_outs/dropout_statistics_female.csv
+      hash: md5
+      md5: d6acdb3e4a41e65b4e5c696fe51a13c6
+      size: 464
+    - path: outs/csv_outs/dropout_statistics_male.csv
+      hash: md5
+      md5: a04c16a64b23159aabd35fc034ac8c39
+      size: 455
+    - path: outs/csv_outs/ferrlessthan15_24m_proba_bins_random_forest_ferrlow_24m.csv
+      hash: md5
+      md5: f14eb4be6560dad6610b8bd75e465979
+      size: 663
+    - path: 
+        outs/csv_outs/ferrlessthan15_alltimepoints_nonblood_proba_bins_random_forest_ferrlow_bl.csv
+      hash: md5
+      md5: a248b0adb539a5f08a0b8a0394b81679
+      size: 177
+    - path: 
+        outs/csv_outs/ferrlessthan15_alltimepoints_pgs_proba_bins_random_forest_ferrlow.csv
+      hash: md5
+      md5: 0ffacf648bf3ca303ea2c21c95802724
+      size: 335
+    - path: 
+        outs/csv_outs/ferrlessthan15_alltimepoints_pgs_wrong_predictions_random_forest_HD_FBC_uncorr_alltimepoints.csv
+      hash: md5
+      md5: de3459e4a3777b8026659ef1984e5786
+      size: 71201886
+    - path: 
+        outs/csv_outs/ferrlessthan15_alltimepoints_pgs_wrong_predictions_random_forest_standard_FBC_alltimepoints.csv
+      hash: md5
+      md5: fa5702748ca0dd2d82735eb328b51cb8
+      size: 71211211
+    - path: outs/csv_outs/ferrlessthan15_alltimepoints_proba_bins_mlp_ferrlow.csv
+      hash: md5
+      md5: 736b934354f9fbb9f7480b352bf18566
+      size: 808
+    - path: outs/csv_outs/ferrlessthan15_alltimepoints_proba_bins_random_forest_ferrlow.csv
+      hash: md5
+      md5: ac976762c1620726686c2b0b1226a108
+      size: 335
+    - path: outs/csv_outs/ferrlessthan15_alltimepoints_proba_bins_xgboost_ferrlow.csv
+      hash: md5
+      md5: a7753db197524c502c9f4092250c657b
+      size: 793
+    - path: 
+        outs/csv_outs/ferrlessthan15_alltimepoints_standardFBC_pgs_proba_bins_random_forest_ferrlow.csv
+      hash: md5
+      md5: f57c7fd82003bd20f50cf74d8a741cb6
+      size: 200
+    - path: 
+        outs/csv_outs/ferrlessthan15_alltimepoints_standardFBC_pgs_wrong_predictions_random_forest_standard_FBC_alltimepoints.csv
+      hash: md5
+      md5: 0bf3690c3863d69d88c10fdecc282b65
+      size: 71211200
+    - path: 
+        outs/csv_outs/ferrlessthan15_alltimepoints_wrong_predictions_random_forest_HD_FBC_uncorr_alltimepoints.csv
+      hash: md5
+      md5: 095b731a5620837f1996ebaee02cf76c
+      size: 80065130
+    - path: 
+        outs/csv_outs/ferrlessthan15_alltimepoints_wrong_predictions_random_forest_standard_FBC_alltimepoints.csv
+      hash: md5
+      md5: 407ef14ab56b92e5586e4c361c3960be
+      size: 80064913
+    - path: outs/csv_outs/ferrlessthan15_hdonly_proba_bins_random_forest_ferrlow.csv
+      hash: md5
+      md5: 1b0e166996e542fddc74c37276ad364c
+      size: 176
+    - path: outs/csv_outs/ferrlessthan15_proba_bins_random_forest_ferrlow_bl.csv
+      hash: md5
+      md5: c759b2e8c0499f2be9d17ced9e41ea59
+      size: 1112
+    - path: outs/csv_outs/ferrlessthan15_proba_bins_xgboost_ferrlow_bl.csv
+      hash: md5
+      md5: 70481dc583a2baa296f86cad1c3a8ddd
+      size: 652
+    - path: 
+        outs/csv_outs/hb_underdonorthreshold_48m_proba_bins_mlp_HGB_under_donation_threshold_48m.csv
+      hash: md5
+      md5: c37996d11062e56746e27d7d51446525
+      size: 417
+    - path: 
+        outs/csv_outs/hb_underdonorthreshold_48m_proba_bins_random_forest_HGB_under_donation_threshold_48m.csv
+      hash: md5
+      md5: 6f10d077168ce2b95027524918cbe57c
+      size: 413
+    - path: 
+        outs/csv_outs/hb_underdonorthreshold_proba_bins_random_forest_HGB_under_donation_threshold_24m.csv
+      hash: md5
+      md5: 6c60a0069ac033fc3855602771b24405
+      size: 831
+    - path: outs/csv_outs/irongroups_24m.csv
+      hash: md5
+      md5: 2e01e10e014b287917f3efaa48db7ba1
+      size: 693
+    - path: outs/csv_outs/irongroups_bl.csv
+      hash: md5
+      md5: 768cbe6cadcbb1487be37d8a9e2caed4
+      size: 563
+    - path: outs/csv_outs/misclassified_samples_ferr15_HD-FBC_features.csv
+      hash: md5
+      md5: bc30eff70bce1b7e6055515518efa7ed
+      size: 7539
+    - path: outs/csv_outs/misclassified_samples_ferr15_HGB_MCV_MCH.csv
+      hash: md5
+      md5: cd0d10cdecb5324c60889101827d497a
+      size: 129
+    - path: outs/csv_outs/misclassified_samples_ferr15_Standard_FBC_features.csv
+      hash: md5
+      md5: 80236d1b63f5c395125fc7b5894501b7
+      size: 311
+    - path: outs/csv_outs/misclassified_samples_ferritinrange_HD-FBC features.csv
+      hash: md5
+      md5: db08bd1f8261fa5f794c2f87dfe69529
+      size: 695243
+    - path: outs/csv_outs/misclassified_samples_ferritinrange_HD-FBC_features.csv
+      hash: md5
+      md5: 1f8be4bac8a1976c24787d31c8eee4df
+      size: 870167
+    - path: outs/csv_outs/misclassified_samples_ferritinrange_HGB, MCV, MCH.csv
+      hash: md5
+      md5: e71574ab50352b206b704679e88d34e9
+      size: 19974
+    - path: outs/csv_outs/misclassified_samples_ferritinrange_HGB_MCV_MCH.csv
+      hash: md5
+      md5: d6f4a37b25ad9420327c668a26e1d569
+      size: 19899
+    - path: outs/csv_outs/misclassified_samples_ferritinrange_Standard FBC features.csv
+      hash: md5
+      md5: 467654a7cc611643f8de8bf97006f689
+      size: 58451
+    - path: outs/csv_outs/misclassified_samples_ferritinrange_Standard_FBC_features.csv
+      hash: md5
+      md5: a9a957d970f819d2a6d8a0b364674589
+      size: 69409
+    - path: outs/csv_outs/misclassified_samples_ferritinrange_Three iron features.csv
+      hash: md5
+      md5: 73c0e487a87bad86cc4fbd8d07521fd5
+      size: 17092
+    - path: outs/csv_outs/proba_bins_random_forest_ferrlow_bl.csv
+      hash: md5
+      md5: 31e98c60d43d6019439adfd50c4df224
+      size: 657
+    - path: outs/csv_outs/proba_bins_xgboost_ferrlow_bl.csv
+      hash: md5
+      md5: 70481dc583a2baa296f86cad1c3a8ddd
+      size: 652
+    - path: outs/csv_outs/sensspec.csv
+      hash: md5
+      md5: eb5681a9ba185d3cf78653309784be80
+      size: 641
+    - path: outs/csv_outs/sexclasser_proba_bins_random_forest_subject_gender.csv
+      hash: md5
+      md5: c4cd5b508720cc751ffd3d2fb36e8e9d
+      size: 173
+    - path: outs/csv_outs/trialarm_deferral_proba_bins_random_forest_hgb_deferral_24m.csv
+      hash: md5
+      md5: 39dc102aa31b8f831525e65ca8dc2885
+      size: 982
+    - path: outs/csv_outs/trialarm_deferral_proba_bins_xgboost_hgb_deferral_24m.csv
+      hash: md5
+      md5: 8cbb6a7a4e320809f9906a326f86d0a3
+      size: 993
+    outs:
+    - path: outs/IronDeficiencyPaperTables.xlsx
+      hash: md5
+      md5: c72f4f1526131a5a708754442f9c95d9
+      size: 334545949
+  Make Sankey plot of iron status distribution + tables:
+    cmd: python -m irondeficiency.scripts.make_sankey_and_tables --type=export
+    deps:
+    - path: 
+        /path/to/outputs/data/INTERVAL_preprocessed_export.crypt
+      hash: md5
+      md5: cd2948eea4c70d710409322ee28228e6
+      size: 122601740
+    - path: irondeficiency/scripts/make_sankey_and_tables.py
+      hash: md5
+      md5: d7d609ed62a9e9a004011072d4eb5b41
+      size: 21264
+    outs:
+    - path: outs/csv_outs/irongroups_24m.csv
+      hash: md5
+      md5: d0fc708625db05fe95ed20dd8a89a095
+      size: 684
+    - path: outs/csv_outs/irongroups_bl.csv
+      hash: md5
+      md5: f45a86d802f649ee1ac62260f4ea02c6
+      size: 563
+    - path: outs/figures/sankey_bl_24m.pdf
+      hash: md5
+      md5: 75b0665e2127d40c8a2961f585e43210
+      size: 159005
+  Predicting baseline ferritin:
+    cmd: python -m irondeficiency.scripts.predicting_ferritin --type=decrypted
+    deps:
+    - path: 
+        /path/to/outputs/data/INTERVAL_preprocessed_decrypted.crypt
+      hash: md5
+      md5: 076061bc5d35c978bffd018ffb465edf
+      size: 192512076
+    - path: 
+        /path/to/outputs/data/INTERVAL_preprocessed_export.crypt
+      hash: md5
+      md5: a940920c08919c7fe4a315142df256da
+      size: 85598348
+    - path: irondeficiency/_feature_lists_decrypted.py
+      hash: md5
+      md5: d6378cc921bd9f29989f2181029687b4
+      size: 14986
+    - path: irondeficiency/_feature_lists_export.py
+      hash: md5
+      md5: 9cecadad456dc61db6fc3516a27fc998
+      size: 6610
+    - path: irondeficiency/models.py
+      hash: md5
+      md5: 8bc4b4446b3a0d59f5b7d0e9ad873ff8
+      size: 24877
+    - path: irondeficiency/scripts/predicting_ferritin.py
+      hash: md5
+      md5: 01502648b85c40e0f01b29b2056b07c4
+      size: 17289
+    - path: irondeficiency/utils.py
+      hash: md5
+      md5: 6f505217b520202c5f662645e8784c4b
+      size: 11470
+    params:
+      params.yaml:
+        ferr_threshold: 15
+    outs:
+    - path: outs/figures/ferrlessthan50_confidence_counts.pdf
+      hash: md5
+      md5: d100dff5f3b85bfd6135880bb6d017d8
+      size: 14599
+    - path: outs/figures/ferrlessthan50_confidence_misclassification_rate.pdf
+      hash: md5
+      md5: fd61ab7bdf01eabf8d067e5cb7057b57
+      size: 15143
+    - path: outs/figures/rocs_ferrlessthan50_classifiers.pdf
+      hash: md5
+      md5: 739d280e278f11ebcbfd43892d1555b8
+      size: 22411
+    - path: outs/models/ferritin_bl_classifiers/HD-FBC features.json
+      hash: md5
+      md5: 83fd31d54c60a5f29e0bb53924fe755a
+      size: 3753496
+    - path: outs/models/ferritin_bl_classifiers/Standard FBC features.json
+      hash: md5
+      md5: 105587f856a410d4ca06aa2f4bfc8319
+      size: 6297
+    - path: outs/models/ferritin_bl_classifiers/Three iron features.json
+      hash: md5
+      md5: 0b26d78073e935dd6022174ee3485191
+      size: 1034
+    - path: outs/models/ferritin_bl_regressors/HD-FBC features_heteroscedastic_False.json
+      hash: md5
+      md5: 3024e69cee540ed0469dd85fecaeed7e
+      size: 3678494
+    - path: outs/models/ferritin_bl_regressors/HD-FBC features_heteroscedastic_True.json
+      hash: md5
+      md5: 8a57eacdb2bd7baadf2f4dbe19e45fa3
+      size: 3714317
+    - path: outs/models/ferritin_bl_regressors/Standard FBC features_heteroscedastic_False.json
+      hash: md5
+      md5: f1117c1eee18bd4b4712eef522c86af9
+      size: 26149
+    - path: outs/models/ferritin_bl_regressors/Standard FBC features_heteroscedastic_True.json
+      hash: md5
+      md5: 668ad3e42aa6261dd53b60c4b776350d
+      size: 26925
+    - path: outs/models/ferritin_bl_regressors/Three iron features_heteroscedastic_False.json
+      hash: md5
+      md5: 53c93f79e550534d4ddda2d500d42592
+      size: 17285
+    - path: outs/models/ferritin_bl_regressors/Three iron features_heteroscedastic_True.json
+      hash: md5
+      md5: e911f1391313666c7cf8e41c61ea282a
+      size: 17921
+  Testing cascade model:
+    cmd: python -m irondeficiency.scripts.cascade_model --type=decrypted
+    deps:
+    - path: 
+        /path/to/outputs/data/INTERVAL_preprocessed_decrypted.crypt
+      hash: md5
+      md5: 076061bc5d35c978bffd018ffb465edf
+      size: 192512076
+    - path: 
+        /path/to/outputs/data/INTERVAL_preprocessed_export.crypt
+      hash: md5
+      md5: a940920c08919c7fe4a315142df256da
+      size: 85598348
+    - path: irondeficiency/_feature_lists_decrypted.py
+      hash: md5
+      md5: d6378cc921bd9f29989f2181029687b4
+      size: 14986
+    - path: irondeficiency/_feature_lists_export.py
+      hash: md5
+      md5: 9cecadad456dc61db6fc3516a27fc998
+      size: 6610
+    - path: irondeficiency/models.py
+      hash: md5
+      md5: 8bc4b4446b3a0d59f5b7d0e9ad873ff8
+      size: 24877
+    - path: irondeficiency/scripts/cascade_model.py
+      hash: md5
+      md5: eaba259a2395e1ba04a8d9553ac62484
+      size: 7334
+    - path: irondeficiency/utils.py
+      hash: md5
+      md5: 6f505217b520202c5f662645e8784c4b
+      size: 11470
+    - path: outs/models/ferritin_bl_classifiers/HD-FBC features.json
+      hash: md5
+      md5: 83fd31d54c60a5f29e0bb53924fe755a
+      size: 3753496
+    - path: outs/models/ferritin_bl_classifiers/Standard FBC features.json
+      hash: md5
+      md5: 105587f856a410d4ca06aa2f4bfc8319
+      size: 6297
+    - path: outs/models/ferritin_bl_classifiers/Three iron features.json
+      hash: md5
+      md5: 0b26d78073e935dd6022174ee3485191
+      size: 1034
+    - path: outs/models/ferritin_bl_regressors/HD-FBC features_heteroscedastic_True.json
+      hash: md5
+      md5: 8a57eacdb2bd7baadf2f4dbe19e45fa3
+      size: 3714317
+    - path: outs/models/ferritin_bl_regressors/Standard FBC features_heteroscedastic_True.json
+      hash: md5
+      md5: 668ad3e42aa6261dd53b60c4b776350d
+      size: 26925
+    - path: outs/models/ferritin_bl_regressors/Three iron features_heteroscedastic_True.json
+      hash: md5
+      md5: e911f1391313666c7cf8e41c61ea282a
+      size: 17921
+    params:
+      params.yaml:
+        ferr_threshold: 15
+  Classify baseline ferritin into ranges:
+    cmd: python -m irondeficiency.scripts.classify_ferritin_range --type=decrypted
+    deps:
+    - path: 
+        /path/to/outputs/data/INTERVAL_preprocessed_decrypted.crypt
+      hash: md5
+      md5: 5473f7dc198956152710df88db81b74c
+      size: 189602404
+    - path: 
+        /path/to/outputs/data/INTERVAL_preprocessed_export.crypt
+      hash: md5
+      md5: b6c9ebba60cffc479d5c074e3fe14349
+      size: 81699384
+    - path: irondeficiency/_feature_lists_decrypted.py
+      hash: md5
+      md5: 1ef090d2a55c9d6db843db300231ce44
+      size: 40401
+    - path: irondeficiency/_feature_lists_export.py
+      hash: md5
+      md5: 9cecadad456dc61db6fc3516a27fc998
+      size: 6610
+    - path: irondeficiency/ml_utils.py
+      hash: md5
+      md5: 90c86873fc2b606c22c64fb1b2eb709e
+      size: 6855
+    - path: irondeficiency/models.py
+      hash: md5
+      md5: 8298fbd8ad21ef5a86fb1cdabea4f4f7
+      size: 25219
+    - path: irondeficiency/scripts/classify_ferritin_range.py
+      hash: md5
+      md5: f001902c81ced2ab72f327fad37a6095
+      size: 15662
+    outs:
+    - path: outs/figures/classify_ferritin_range_misclassified.pdf
+      hash: md5
+      md5: 85d13653fb95562f1ec648f53af72aba
+      size: 16436
+    - path: outs/figures/confusion_matrix_HD-FBC_features.pdf
+      hash: md5
+      md5: b1b14031371aac6407ec74be24bc308f
+      size: 18214
+    - path: outs/figures/confusion_matrix_HGB_MCV_MCH.pdf
+      hash: md5
+      md5: 2d65b0d651c85fd75a7b46a32d7fc3e3
+      size: 18418
+    - path: outs/figures/confusion_matrix_Standard_FBC_features.pdf
+      hash: md5
+      md5: d7b65ac51eb0c432dfa00bae16c4d7a0
+      size: 18143
+  Classify baseline ferritin less than 15:
+    cmd: python -m irondeficiency.scripts.classify_ferritin_15 --type=decrypted
+    deps:
+    - path: 
+        /path/to/outputs/data/INTERVAL_preprocessed_decrypted.crypt
+      hash: md5
+      md5: 0f2dd795919593f13d8e2c47c7f732de
+      size: 146766412
+    - path: 
+        /path/to/outputs/data/INTERVAL_preprocessed_export.crypt
+      hash: md5
+      md5: 53e1871f7d5c3ffcad5e3df68d6d6132
+      size: 78558244
+    - path: irondeficiency/_feature_lists_decrypted.py
+      hash: md5
+      md5: d6378cc921bd9f29989f2181029687b4
+      size: 14986
+    - path: irondeficiency/_feature_lists_export.py
+      hash: md5
+      md5: 9cecadad456dc61db6fc3516a27fc998
+      size: 6610
+    - path: irondeficiency/ml_utils.py
+      hash: md5
+      md5: 6730bb693b47b44144f0e4a5fd69c78d
+      size: 4462
+    - path: irondeficiency/models.py
+      hash: md5
+      md5: c1c8d6deb6884f7e21ae5968bfc7c28e
+      size: 24876
+    - path: irondeficiency/scripts/classify_ferritin_15.py
+      hash: md5
+      md5: 7a5b98558591f71887c89bc986b9e394
+      size: 14873
+  Ferritin less than 15 with Random Forest and XGBoost classifiers:
+    cmd: python irondeficiency/scripts/ml_train_classifier.py --type decrypted --models
+      random_forest xgboost --features standard_FBC_bl HD_FBC_bl HD_FBC_bl_24m_ferritin
+      --n_splits=5 --experiment_name=ferrlessthan15
+    deps:
+    - path: 
+        /path/to/outputs/data/INTERVAL_preprocessed_decrypted.crypt
+      hash: md5
+      md5: 9dfd8828295f86f57a9dd71cd74aa9f0
+      size: 192550136
+    - path: 
+        /path/to/outputs/data/INTERVAL_preprocessed_export.crypt
+      hash: md5
+      md5: 45594165f967d7f3208928f1f4e8006e
+      size: 85639416
+    - path: irondeficiency/_feature_lists_decrypted.py
+      hash: md5
+      md5: d6378cc921bd9f29989f2181029687b4
+      size: 14986
+    - path: irondeficiency/_feature_lists_export.py
+      hash: md5
+      md5: 9cecadad456dc61db6fc3516a27fc998
+      size: 6610
+    - path: irondeficiency/ml_model_evaluation.py
+      hash: md5
+      md5: 258c4562b73a302ece49c7dfd4e36afd
+      size: 19558
+    - path: irondeficiency/ml_model_trainer.py
+      hash: md5
+      md5: ffdbec21d364d89afee5762734ca63da
+      size: 2896
+    - path: irondeficiency/ml_utils.py
+      hash: md5
+      md5: 28503fc908910f43d5881e91c22b99c3
+      size: 5776
+    - path: irondeficiency/scripts/ml_train_classifier.py
+      hash: md5
+      md5: 89214cb81f4d5c104ab6e7024d3979bd
+      size: 20659
+    outs:
+    - path: outs/figures/ferrlessthan15_distances_boxplot_random_forest.pdf
+      hash: md5
+      md5: 373fc57d3a162555f1c011fe00f06809
+      size: 17059
+    - path: outs/figures/ferrlessthan15_distances_boxplot_xgboost.pdf
+      hash: md5
+      md5: ae66b08503b544d7b6ff732cb0f2aa71
+      size: 16834
+    - path: outs/figures/ferrlessthan15_ferritins_boxplot_random_forest.pdf
+      hash: md5
+      md5: 0a9b37a039816386db5e9df2f5c67c7b
+      size: 17799
+    - path: outs/figures/ferrlessthan15_ferritins_boxplot_xgboost.pdf
+      hash: md5
+      md5: 1241a30246fe605da881702d47c1ba09
+      size: 17563
+    - path: outs/figures/ferrlessthan15_pr_curve_random_forest.pdf
+      hash: md5
+      md5: 0a0ee57210521bc3223b65cf3fbdef50
+      size: 23154
+    - path: outs/figures/ferrlessthan15_pr_curve_xgboost.pdf
+      hash: md5
+      md5: a714cfc36e331ed7eb1e4e390b7c015b
+      size: 23241
+    - path: outs/figures/ferrlessthan15_roc_curve_random_forest.pdf
+      hash: md5
+      md5: 7364da5ed77f1685338c7639f6fb943c
+      size: 21986
+    - path: outs/figures/ferrlessthan15_roc_curve_xgboost.pdf
+      hash: md5
+      md5: 695bd66d5b22f1496bbab6419e810d68
+      size: 22044
+    - path: outs/text_outs/ferrlessthan15_classification_evaluation_random_forest.txt
+      hash: md5
+      md5: e20610747ac26ff4fb693fe8949a2c1b
+      size: 1302
+    - path: outs/text_outs/ferrlessthan15_classification_evaluation_xgboost.txt
+      hash: md5
+      md5: fca5cc43423bece1a99c89d47ff7f42c
+      size: 1296
+  Make Hb vs Ferritin at baseline spline plot:
+    cmd: python -m irondeficiency.scripts.make_ferritin_hb_spline --type=export
+    deps:
+    - path: 
+        /path/to/outputs/data/INTERVAL_preprocessed_export.crypt
+      hash: md5
+      md5: cd2948eea4c70d710409322ee28228e6
+      size: 122601740
+    - path: irondeficiency/scripts/make_ferritin_hb_spline.py
+      hash: md5
+      md5: 4698977dab35d1ef319d4452d0bcb21a
+      size: 20501
+    outs:
+    - path: outs/figures/results_figures_final/spline_female_HbFerr_lowinflammation.pdf
+      hash: md5
+      md5: d00d035c179a8f4082e45e0880834082
+      size: 193381
+    - path: outs/figures/results_figures_final/spline_male_HbFerr_lowinflammation.pdf
+      hash: md5
+      md5: a8110a5fdce25551ff86e068e4d07508
+      size: 191112
+  Hb deferral classification with Random Forest and XGBoost classifiers:
+    cmd: python irondeficiency/scripts/ml_train_classifier.py --type decrypted --models
+      random_forest xgboost --features standard_FBC_trialarm_deferral HD_FBC_trialarm_deferral
+      HD_FBC_ferritin_trialarm_deferral --n_splits=5 --experiment_name=trialarm_deferral
+    deps:
+    - path: 
+        /path/to/outputs/data/INTERVAL_preprocessed_decrypted.crypt
+      hash: md5
+      md5: 9dfd8828295f86f57a9dd71cd74aa9f0
+      size: 192550136
+    - path: 
+        /path/to/outputs/data/INTERVAL_preprocessed_export.crypt
+      hash: md5
+      md5: 45594165f967d7f3208928f1f4e8006e
+      size: 85639416
+    - path: irondeficiency/_feature_lists_decrypted.py
+      hash: md5
+      md5: d6378cc921bd9f29989f2181029687b4
+      size: 14986
+    - path: irondeficiency/_feature_lists_export.py
+      hash: md5
+      md5: 9cecadad456dc61db6fc3516a27fc998
+      size: 6610
+    - path: irondeficiency/ml_model_evaluation.py
+      hash: md5
+      md5: 258c4562b73a302ece49c7dfd4e36afd
+      size: 19558
+    - path: irondeficiency/ml_model_trainer.py
+      hash: md5
+      md5: ffdbec21d364d89afee5762734ca63da
+      size: 2896
+    - path: irondeficiency/ml_utils.py
+      hash: md5
+      md5: 28503fc908910f43d5881e91c22b99c3
+      size: 5776
+    - path: irondeficiency/scripts/ml_train_classifier.py
+      hash: md5
+      md5: 89214cb81f4d5c104ab6e7024d3979bd
+      size: 20659
+    outs:
+    - path: outs/figures/trialarm_deferral_distances_boxplot_random_forest.pdf
+      hash: md5
+      md5: 2f17d9d62b63ea2b8c6aa0cfffacd4f5
+      size: 17594
+    - path: outs/figures/trialarm_deferral_distances_boxplot_xgboost.pdf
+      hash: md5
+      md5: d79f2bc123b006f2885b02120ffcf4d0
+      size: 17356
+    - path: outs/figures/trialarm_deferral_ferritins_boxplot_random_forest.pdf
+      hash: md5
+      md5: 91c497897c5a5d69c890337ce9019c0c
+      size: 18007
+    - path: outs/figures/trialarm_deferral_ferritins_boxplot_xgboost.pdf
+      hash: md5
+      md5: a43e40d41a7c325d378462bb105dadc1
+      size: 17795
+    - path: outs/figures/trialarm_deferral_pr_curve_random_forest.pdf
+      hash: md5
+      md5: 4e4842eeb69b5bfb6dbb9001171f82b7
+      size: 22863
+    - path: outs/figures/trialarm_deferral_pr_curve_xgboost.pdf
+      hash: md5
+      md5: 3eb276602739f260e70841eb18d9cb7f
+      size: 23307
+    - path: outs/figures/trialarm_deferral_roc_curve_random_forest.pdf
+      hash: md5
+      md5: 34079bdbf7251f80ce735e3cb07c9b13
+      size: 22547
+    - path: outs/figures/trialarm_deferral_roc_curve_xgboost.pdf
+      hash: md5
+      md5: 4da8a95f5d64bedcfb4a085dc96ed457
+      size: 22984
+    - path: outs/text_outs/trialarm_deferral_classification_evaluation_random_forest.txt
+      hash: md5
+      md5: a7922e09f1c34fdb814c639a9b967574
+      size: 1354
+    - path: outs/text_outs/trialarm_deferral_classification_evaluation_xgboost.txt
+      hash: md5
+      md5: ac988973bde668547b46b8bc0aa5e5d7
+      size: 1292
+  Ferritin less than 15 with Random Forest classifiers:
+    cmd: python irondeficiency/scripts/ml_train_classifier.py --type decrypted --models
+      random_forest --features standard_FBC_bl HD_FBC_bl HD_FBC_bl_24m_ferritin HD_FBC_bl_24m_ferritin_trialarm
+      --n_splits=5 --experiment_name=ferrlessthan15
+    deps:
+    - path: 
+        /path/to/outputs/data/INTERVAL_preprocessed_decrypted.crypt
+      hash: md5
+      md5: 61190ec9db11de3fbc558cd3a51c2ba5
+      size: 193400100
+    - path: 
+        /path/to/outputs/data/INTERVAL_preprocessed_export.crypt
+      hash: md5
+      md5: e7471f33abaadd5236f30afce76b00fa
+      size: 85639244
+    - path: irondeficiency/_feature_lists_decrypted.py
+      hash: md5
+      md5: 649f643c36dad5515bb4060b983c9457
+      size: 39942
+    - path: irondeficiency/_feature_lists_export.py
+      hash: md5
+      md5: 9cecadad456dc61db6fc3516a27fc998
+      size: 6610
+    - path: irondeficiency/ml_model_evaluation.py
+      hash: md5
+      md5: 258c4562b73a302ece49c7dfd4e36afd
+      size: 19558
+    - path: irondeficiency/ml_model_trainer.py
+      hash: md5
+      md5: 5440706782912a59ede4d01f6bf35e66
+      size: 2812
+    - path: irondeficiency/ml_utils.py
+      hash: md5
+      md5: 630e11a863ab3c12b4998d39702209f1
+      size: 6042
+    - path: irondeficiency/scripts/ml_train_classifier.py
+      hash: md5
+      md5: 208482a5124a29b3480533e136e4bb06
+      size: 22314
+    outs:
+    - path: outs/figures/ferrlessthan15_distances_boxplot_random_forest.pdf
+      hash: md5
+      md5: a69249e0d8085435b90e9a23b6bea546
+      size: 18061
+    - path: outs/figures/ferrlessthan15_ferritins_boxplot_random_forest.pdf
+      hash: md5
+      md5: 0a2fa0ae82b224ef72e9aa53c5a406a3
+      size: 19085
+    - path: outs/figures/ferrlessthan15_pr_curve_random_forest.pdf
+      hash: md5
+      md5: 9d3eddf23ff9db1fdef84db1ec2c3355
+      size: 25830
+    - path: outs/figures/ferrlessthan15_roc_curve_random_forest.pdf
+      hash: md5
+      md5: b297ba480618bc9f8c0880b48173d3be
+      size: 24302
+    - path: outs/text_outs/ferrlessthan15_classification_evaluation_random_forest.txt
+      hash: md5
+      md5: 1c533fac78b3382df5f41f5056e1bf6a
+      size: 1764
+  Hb deferral classification with Random Forest classifiers:
+    cmd: python -m irondeficiency.scripts.ml_train_classifier --type decrypted --models
+      random_forest --features standard_FBC_trialarm_deferral HD_FBC_trialarm_deferral
+      HD_FBC_ferritin_trialarm_deferral --n_splits=5 --experiment_name=trialarm_deferral
+      --target deferral_24m --use_agesex
+    deps:
+    - path: 
+        /path/to/outputs/data/train_test_splits/
+      hash: md5
+      md5: 9f09d2e1ca376c8d0748901d80b97971.dir
+      size: 19924153436
+      nfiles: 198
+    - path: irondeficiency/_feature_lists_decrypted.py
+      hash: md5
+      md5: e3c5f22e913fb00c7736ce4e1bafc103
+      size: 60443
+    - path: irondeficiency/_feature_lists_export.py
+      hash: md5
+      md5: 4171cb630ce7c176df94b5ef5c8cb7ad
+      size: 6685
+    - path: irondeficiency/feature_loader.py
+      hash: md5
+      md5: 939128c517915fc0a52bc43ba0f0bcd7
+      size: 8924
+    - path: irondeficiency/ml_model_evaluation.py
+      hash: md5
+      md5: ad7600641439a05ae67d1f05c23a39f4
+      size: 29011
+    - path: irondeficiency/ml_model_trainer.py
+      hash: md5
+      md5: 62f942a6d8ae7fe545f0714f60b7294d
+      size: 3593
+    - path: irondeficiency/ml_utils.py
+      hash: md5
+      md5: 1050f60f8c82055bfdaef8a0c3de6dde
+      size: 8207
+    - path: irondeficiency/scripts/ml_train_classifier.py
+      hash: md5
+      md5: 2e5c9ecfeef1e1f8e1e279080381ebf0
+      size: 42319
+    outs:
+    - path: outs/figures/trialarm_deferral_pr_curve_random_forest.pdf
+      hash: md5
+      md5: 272e81bb8fb8f42e2018cbbd58641f37
+      size: 48832
+    - path: outs/figures/trialarm_deferral_roc_curve_random_forest.pdf
+      hash: md5
+      md5: 7f495a9240ba07fb9909f3b0ad18f7c8
+      size: 31417
+    - path: outs/text_outs/trialarm_deferral_classification_evaluation_random_forest.txt
+      hash: md5
+      md5: ef38b3f2420412a8b63b286f906e457e
+      size: 2296
+  Sex classification on HD-FBC with Random Forest classifiers:
+    cmd: python -m irondeficiency.scripts.ml_train_classifier --type decrypted --models
+      random_forest --features HD_FBC_uncorr_alltimepoints --n_splits=5 --experiment_name=sexclasser
+      --target sex --shap_explanations
+    deps:
+    - path: 
+        /path/to/outputs/data/train_test_splits/
+      hash: md5
+      md5: e09dbac71f241a1ad58f0eb3ad68027e.dir
+      size: 19931580512
+      nfiles: 198
+    - path: irondeficiency/_feature_lists_decrypted.py
+      hash: md5
+      md5: adeef567b3247412f4f6fe42e46fb081
+      size: 59037
+    - path: irondeficiency/_feature_lists_export.py
+      hash: md5
+      md5: 4171cb630ce7c176df94b5ef5c8cb7ad
+      size: 6685
+    - path: irondeficiency/ml_model_evaluation.py
+      hash: md5
+      md5: ad7600641439a05ae67d1f05c23a39f4
+      size: 29011
+    - path: irondeficiency/ml_model_trainer.py
+      hash: md5
+      md5: 62f942a6d8ae7fe545f0714f60b7294d
+      size: 3593
+    - path: irondeficiency/ml_utils.py
+      hash: md5
+      md5: 6036120f7d60e53eaffb79bff49ed339
+      size: 8413
+    - path: irondeficiency/scripts/ml_train_classifier.py
+      hash: md5
+      md5: f06ecafbcd1bbceaac0fef659d0c8641
+      size: 41186
+    outs:
+    - path: outs/figures/sexclasser_pr_curve_random_forest.pdf
+      hash: md5
+      md5: 513aa6ed6db4758389672a51d442f27f
+      size: 25963
+    - path: outs/figures/sexclasser_roc_curve_random_forest.pdf
+      hash: md5
+      md5: 68519954fe2d8e3fee115cf0486fd45a
+      size: 19341
+    - path: outs/text_outs/sexclasser_classification_evaluation_random_forest.txt
+      hash: md5
+      md5: f00782e564d13135bdf05431a45e6ec7
+      size: 758
+  Ferritin less than 15 (at 24 months) with Random Forest classifiers:
+    cmd: python irondeficiency/scripts/ml_train_classifier.py --type decrypted --models
+      random_forest --features standard_FBC_24m HD_FBC_24m --n_splits=5 --experiment_name=ferrlessthan15_24m
+    deps:
+    - path: 
+        /path/to/outputs/data/INTERVAL_preprocessed_decrypted.crypt
+      hash: md5
+      md5: 61190ec9db11de3fbc558cd3a51c2ba5
+      size: 193400100
+    - path: 
+        /path/to/outputs/data/INTERVAL_preprocessed_export.crypt
+      hash: md5
+      md5: e7471f33abaadd5236f30afce76b00fa
+      size: 85639244
+    - path: irondeficiency/_feature_lists_decrypted.py
+      hash: md5
+      md5: 649f643c36dad5515bb4060b983c9457
+      size: 39942
+    - path: irondeficiency/_feature_lists_export.py
+      hash: md5
+      md5: 9cecadad456dc61db6fc3516a27fc998
+      size: 6610
+    - path: irondeficiency/ml_model_evaluation.py
+      hash: md5
+      md5: 258c4562b73a302ece49c7dfd4e36afd
+      size: 19558
+    - path: irondeficiency/ml_model_trainer.py
+      hash: md5
+      md5: 5440706782912a59ede4d01f6bf35e66
+      size: 2812
+    - path: irondeficiency/ml_utils.py
+      hash: md5
+      md5: 630e11a863ab3c12b4998d39702209f1
+      size: 6042
+    - path: irondeficiency/scripts/ml_train_classifier.py
+      hash: md5
+      md5: 208482a5124a29b3480533e136e4bb06
+      size: 22314
+    outs:
+    - path: outs/figures/ferrlessthan15_24m_distances_boxplot_random_forest.pdf
+      hash: md5
+      md5: 344a91b7aabee0fbee4689b604465d06
+      size: 17277
+    - path: outs/figures/ferrlessthan15_24m_ferritins_boxplot_random_forest.pdf
+      hash: md5
+      md5: 5f933736abeff4227954f1a04c537d8c
+      size: 17467
+    - path: outs/figures/ferrlessthan15_24m_pr_curve_random_forest.pdf
+      hash: md5
+      md5: 236dcfb3ade68f700b2241660f5f5073
+      size: 19655
+    - path: outs/figures/ferrlessthan15_24m_roc_curve_random_forest.pdf
+      hash: md5
+      md5: c8fa93295a10f9aee98672cb17a67798
+      size: 19457
+    - path: outs/text_outs/ferrlessthan15_24m_classification_evaluation_random_forest.txt
+      hash: md5
+      md5: ce8ffc53b1be1aeffd4654e5beeebecf
+      size: 861
+  Decrypted - Make long dataframe with all timepoints from INTERVAL data:
+    cmd: python -m irondeficiency.scripts.make_decrypted_long --type=decrypted
+    deps:
+    - path: 
+        /path/to/outputs/data/INTERVAL_preprocessed_decrypted.crypt
+      hash: md5
+      md5: b03934476d5f5513240b3f9b95e84af2
+      size: 324384376
+    - path: irondeficiency/_feature_lists_decrypted.py
+      hash: md5
+      md5: e735efb1f013eab920fadc8f2f336303
+      size: 60994
+    - path: irondeficiency/scripts/make_decrypted_long.py
+      hash: md5
+      md5: 902b8d94a48c6090af75a32254273fbd
+      size: 4965
+    - path: irondeficiency/scripts/preprocess_rich_INTERVAL.py
+      hash: md5
+      md5: 9e0ff6daa50667a776274034c5833edc
+      size: 24171
+    params:
+      params.yaml:
+        out_dir: /path/to/outputs
+    outs:
+    - path: 
+        /path/to/outputs/data/INTERVAL_preprocessed_decrypted_long.crypt
+      hash: md5
+      md5: 3c4ad5203377d6f2ca37d3c18239e434
+      size: 328679588
+  Ferritin less than 15 (all timepoints) with Random Forest classifiers:
+    cmd: python -m irondeficiency.scripts.ml_train_classifier --type decrypted --models
+      random_forest xgboost --features standard_FBC_alltimepoints HD_FBC_uncorr_alltimepoints
+      --n_splits=5 --experiment_name=ferrlessthan15_alltimepoints --use_agesex --use_analyser_ID
+      --train_path="/path/to/outputs/data/train_test_splits/INTERVAL_decrypted_train_HD_FBC_alltimepoints_ferritin_15_pgs_False.crypt"
+      --val_path="/path/to/outputs/data/train_test_splits/INTERVAL_decrypted_val_HD_FBC_alltimepoints_ferritin_15_pgs_False.crypt"
+      --test_path="/path/to/outputs/data/train_test_splits/INTERVAL_decrypted_test_HD_FBC_alltimepoints_ferritin_15_pgs_False.crypt"
+      --shap_explanations
+    deps:
+    - path: 
+        /path/to/outputs/data/train_test_splits/
+      hash: md5
+      md5: e09dbac71f241a1ad58f0eb3ad68027e.dir
+      size: 19931580512
+      nfiles: 198
+    - path: irondeficiency/_feature_lists_decrypted.py
+      hash: md5
+      md5: adeef567b3247412f4f6fe42e46fb081
+      size: 59037
+    - path: irondeficiency/_feature_lists_export.py
+      hash: md5
+      md5: 4171cb630ce7c176df94b5ef5c8cb7ad
+      size: 6685
+    - path: irondeficiency/feature_loader.py
+      hash: md5
+      md5: 3bfab777c07cf3cf7affcc07e89fe81d
+      size: 5438
+    - path: irondeficiency/ml_model_evaluation.py
+      hash: md5
+      md5: ad7600641439a05ae67d1f05c23a39f4
+      size: 29011
+    - path: irondeficiency/ml_model_trainer.py
+      hash: md5
+      md5: 62f942a6d8ae7fe545f0714f60b7294d
+      size: 3593
+    - path: irondeficiency/ml_utils.py
+      hash: md5
+      md5: 6036120f7d60e53eaffb79bff49ed339
+      size: 8413
+    - path: irondeficiency/scripts/ml_train_classifier.py
+      hash: md5
+      md5: f06ecafbcd1bbceaac0fef659d0c8641
+      size: 41186
+    outs:
+    - path: outs/figures/ferrlessthan15_alltimepoints_pr_curve_random_forest.pdf
+      hash: md5
+      md5: f266eb93727a120eb8e1ecb5375d6f52
+      size: 49440
+    - path: outs/figures/ferrlessthan15_alltimepoints_roc_curve_random_forest.pdf
+      hash: md5
+      md5: f9e925905ba9a35aa693399808b70bb4
+      size: 28039
+    - path: 
+        outs/text_outs/ferrlessthan15_alltimepoints_classification_evaluation_random_forest.txt
+      hash: md5
+      md5: c19ae8f07748bb7d324ec4e5fcbf0a88
+      size: 1490
+  Ferritin less than 15 (all timepoints) with MLP classifiers:
+    cmd: python -m irondeficiency.scripts.ml_train_classifier --type decrypted --models
+      mlp --features standard_FBC_alltimepoints HD_FBC_uncorr_alltimepoints HD_FBC_bl_24m_ferritin_trialarm
+      --n_splits=5 --experiment_name=ferrlessthan15_alltimepoints
+    deps:
+    - path: 
+        /path/to/outputs/data/INTERVAL_preprocessed_decrypted.crypt
+      hash: md5
+      md5: ed30db09caa408f07aa98dd28f005619
+      size: 193649060
+    - path: 
+        /path/to/outputs/data/INTERVAL_preprocessed_export.crypt
+      hash: md5
+      md5: d131e79b317eeebcbbec5d06e47e4dbf
+      size: 85917368
+    - path: irondeficiency/_feature_lists_decrypted.py
+      hash: md5
+      md5: 649f643c36dad5515bb4060b983c9457
+      size: 39942
+    - path: irondeficiency/_feature_lists_export.py
+      hash: md5
+      md5: 9cecadad456dc61db6fc3516a27fc998
+      size: 6610
+    - path: irondeficiency/ml_model_evaluation.py
+      hash: md5
+      md5: 258c4562b73a302ece49c7dfd4e36afd
+      size: 19558
+    - path: irondeficiency/ml_model_trainer.py
+      hash: md5
+      md5: b86b9127efa1303e857913de566deac6
+      size: 3583
+    - path: irondeficiency/ml_utils.py
+      hash: md5
+      md5: 630e11a863ab3c12b4998d39702209f1
+      size: 6042
+    - path: irondeficiency/scripts/ml_train_classifier.py
+      hash: md5
+      md5: e9697630855c82eb647e226e4e906abf
+      size: 23107
+    outs:
+    - path: outs/figures/ferrlessthan15_alltimepoints_distances_boxplot_mlp.pdf
+      hash: md5
+      md5: ff4ccd218b6a4b6b7730e2e2be62723a
+      size: 17754
+    - path: outs/figures/ferrlessthan15_alltimepoints_ferritins_boxplot_mlp.pdf
+      hash: md5
+      md5: 22f503347219e14f2ccf4b1aef1d5900
+      size: 18791
+    - path: outs/figures/ferrlessthan15_alltimepoints_pr_curve_mlp.pdf
+      hash: md5
+      md5: f14087d576f8f45b339fb0ffddc39acc
+      size: 23482
+    - path: outs/figures/ferrlessthan15_alltimepoints_roc_curve_mlp.pdf
+      hash: md5
+      md5: ac61b2286ecf562e7201d8c5b80ea5ad
+      size: 22525
+    - path: outs/text_outs/ferrlessthan15_alltimepoints_classification_evaluation_mlp.txt
+      hash: md5
+      md5: 96c3cbbc499294f3aaa78ff655b84b3c
+      size: 1257
+  Ferritin less than 15 (24 months) with Random Forest classifiers:
+    cmd: python -m irondeficiency.scripts.ml_train_classifier --type decrypted --models
+      random_forest --features standard_FBC_24m standard_FBC_bl_24m_delta_ferritin_trialarm
+      --n_splits=5 --experiment_name=ferrlessthan15_24m --use_agesex --use_newdonor_status
+      --train_path="/path/to/outputs/data/train_test_splits/INTERVAL_decrypted_train_standard_FBC_bl_24m_delta_ferritin_trialarm_ferritin_15_pgs_False.crypt"
+      --val_path="/path/to/outputs/data/train_test_splits/INTERVAL_decrypted_val_standard_FBC_bl_24m_delta_ferritin_trialarm_ferritin_15_pgs_False.crypt"
+      --test_path="/path/to/outputs/data/train_test_splits/INTERVAL_decrypted_test_standard_FBC_bl_24m_delta_ferritin_trialarm_ferritin_15_pgs_False.crypt"
+    deps:
+    - path: 
+        /path/to/outputs/data/train_test_splits/
+      hash: md5
+      md5: 9f09d2e1ca376c8d0748901d80b97971.dir
+      size: 19924153436
+      nfiles: 198
+    - path: irondeficiency/_feature_lists_decrypted.py
+      hash: md5
+      md5: e3c5f22e913fb00c7736ce4e1bafc103
+      size: 60443
+    - path: irondeficiency/_feature_lists_export.py
+      hash: md5
+      md5: 4171cb630ce7c176df94b5ef5c8cb7ad
+      size: 6685
+    - path: irondeficiency/feature_loader.py
+      hash: md5
+      md5: 939128c517915fc0a52bc43ba0f0bcd7
+      size: 8924
+    - path: irondeficiency/ml_model_evaluation.py
+      hash: md5
+      md5: ad7600641439a05ae67d1f05c23a39f4
+      size: 29011
+    - path: irondeficiency/ml_model_trainer.py
+      hash: md5
+      md5: 62f942a6d8ae7fe545f0714f60b7294d
+      size: 3593
+    - path: irondeficiency/ml_utils.py
+      hash: md5
+      md5: 1050f60f8c82055bfdaef8a0c3de6dde
+      size: 8207
+    - path: irondeficiency/scripts/ml_train_classifier.py
+      hash: md5
+      md5: 2e5c9ecfeef1e1f8e1e279080381ebf0
+      size: 42319
+    outs:
+    - path: outs/figures/ferrlessthan15_24m_pr_curve_random_forest.pdf
+      hash: md5
+      md5: 92c364e8201de8e0b020e65cb6ee42b0
+      size: 33257
+    - path: outs/figures/ferrlessthan15_24m_roc_curve_random_forest.pdf
+      hash: md5
+      md5: d8cd7b4ddedddc83c88f6fa344a42185
+      size: 22458
+    - path: outs/text_outs/ferrlessthan15_24m_classification_evaluation_random_forest.txt
+      hash: md5
+      md5: 97b0c83ec23232086dbe254e052f252f
+      size: 1536
+  Joe Ferritin less than 15 plot HD-FBC:
+    cmd: python -m irondeficiency.scripts.ml_train_classifier --type decrypted --models
+      random_forest --features  HD_FBC_uncorr_alltimepoints --n_splits=2 --experiment_name=ferrlessthan15_hdonly
+    deps:
+    - path: 
+        /path/to/outputs/data/INTERVAL_preprocessed_decrypted.crypt
+      hash: md5
+      md5: 1dce814fec4a86bad1b052ff1421c093
+      size: 184892708
+    - path: 
+        /path/to/outputs/data/INTERVAL_preprocessed_export.crypt
+      hash: md5
+      md5: d553f968b6cde659070989af14bb171f
+      size: 76990180
+    - path: irondeficiency/_feature_lists_decrypted.py
+      hash: md5
+      md5: 649f643c36dad5515bb4060b983c9457
+      size: 39942
+    - path: irondeficiency/_feature_lists_export.py
+      hash: md5
+      md5: 9cecadad456dc61db6fc3516a27fc998
+      size: 6610
+    - path: irondeficiency/ml_model_evaluation.py
+      hash: md5
+      md5: a1b206fecd832124d1db9b7622a7c7ee
+      size: 21108
+    - path: irondeficiency/ml_model_trainer.py
+      hash: md5
+      md5: b86b9127efa1303e857913de566deac6
+      size: 3583
+    - path: irondeficiency/ml_utils.py
+      hash: md5
+      md5: 630e11a863ab3c12b4998d39702209f1
+      size: 6042
+    - path: irondeficiency/scripts/ml_train_classifier.py
+      hash: md5
+      md5: 6955b409c2e18f9f0e01b5f3b4805a42
+      size: 24497
+    outs:
+    - path: outs/figures/ferrlessthan15_hdonly_distances_boxplot_random_forest.pdf
+      hash: md5
+      md5: e8a763b245be8476257ecfa9de3f3f65
+      size: 16511
+    - path: outs/figures/ferrlessthan15_hdonly_ferritins_boxplot_random_forest.pdf
+      hash: md5
+      md5: eb2a2584d11e9064f382dc2f3adb74e7
+      size: 16683
+    - path: outs/figures/ferrlessthan15_hdonly_pr_curve_random_forest.pdf
+      hash: md5
+      md5: f66baf36919dd374ab8b9a62b95e8857
+      size: 17067
+    - path: outs/figures/ferrlessthan15_hdonly_roc_curve_random_forest.pdf
+      hash: md5
+      md5: dca12b7f439d3a43184807e4f2444de8
+      size: 16466
+    - path: outs/text_outs/ferrlessthan15_hdonly_classification_evaluation_random_forest.txt
+      hash: md5
+      md5: d5cbb53783529e81e704855b0ff450aa
+      size: 441
+  Make train test split for ferritin 15 experiments:
+    cmd: python -m irondeficiency.scripts.train_test_split --use_agesex --use_pgs
+      --use_heightweight
+    deps:
+    - path: irondeficiency/_feature_lists_decrypted.py
+      hash: md5
+      md5: 1ef090d2a55c9d6db843db300231ce44
+      size: 40401
+    - path: irondeficiency/_feature_lists_export.py
+      hash: md5
+      md5: 9cecadad456dc61db6fc3516a27fc998
+      size: 6610
+    - path: irondeficiency/feature_loader.py
+      hash: md5
+      md5: 6fe9e4d2d73893ae798b916cb37c3e92
+      size: 4709
+    - path: irondeficiency/ml_utils.py
+      hash: md5
+      md5: 70ed80d1e3382cdfd85644f23a2380f5
+      size: 6779
+    - path: irondeficiency/scripts/train_test_split.py
+      hash: md5
+      md5: 258eb7b589d8d449342980ff63ee0132
+      size: 11889
+  Make train test split for deferral experiments (24 months):
+    cmd: python -m irondeficiency.scripts.train_test_split --target deferral_24m --features
+      standard_FBC_trialarm_deferral HD_FBC_trialarm_deferral HD_FBC_ferritin_trialarm_deferral
+      --use_agesex
+    deps:
+    - path: irondeficiency/_feature_lists_decrypted.py
+      hash: md5
+      md5: 6b58b943df57952248254eea5ccf382f
+      size: 49100
+    - path: irondeficiency/_feature_lists_export.py
+      hash: md5
+      md5: 4171cb630ce7c176df94b5ef5c8cb7ad
+      size: 6685
+    - path: irondeficiency/feature_loader.py
+      hash: md5
+      md5: 3bfab777c07cf3cf7affcc07e89fe81d
+      size: 5438
+    - path: irondeficiency/ml_utils.py
+      hash: md5
+      md5: f5599c0eae9424ff441fd02c4d2311cd
+      size: 7837
+    - path: irondeficiency/scripts/train_test_split.py
+      hash: md5
+      md5: c6ce21b4184b2b67ea8413b007d8e487
+      size: 14435
+  Make train test split for sex classification:
+    cmd: python -m irondeficiency.scripts.train_test_split --target sex --features
+      HD_FBC_bl HD_FBC_alltimepoints HD_FBC_uncorr_alltimepoints
+    deps:
+    - path: irondeficiency/_feature_lists_decrypted.py
+      hash: md5
+      md5: 6b58b943df57952248254eea5ccf382f
+      size: 49100
+    - path: irondeficiency/_feature_lists_export.py
+      hash: md5
+      md5: 4171cb630ce7c176df94b5ef5c8cb7ad
+      size: 6685
+    - path: irondeficiency/feature_loader.py
+      hash: md5
+      md5: 3bfab777c07cf3cf7affcc07e89fe81d
+      size: 5438
+    - path: irondeficiency/ml_utils.py
+      hash: md5
+      md5: f5599c0eae9424ff441fd02c4d2311cd
+      size: 7837
+    - path: irondeficiency/scripts/train_test_split.py
+      hash: md5
+      md5: c6ce21b4184b2b67ea8413b007d8e487
+      size: 14435
+  Make train test split for 48m hb deferral classification:
+    cmd: python -m irondeficiency.scripts.train_test_split --target hb_underdonorthreshold_48m
+      --features standard_FBC_bl_24m HD_FBC_bl_24m
+    deps:
+    - path: irondeficiency/_feature_lists_decrypted.py
+      hash: md5
+      md5: b28eb1fd9d815bb5802436ee4eb949ee
+      size: 40206
+    - path: irondeficiency/_feature_lists_export.py
+      hash: md5
+      md5: 9cecadad456dc61db6fc3516a27fc998
+      size: 6610
+    - path: irondeficiency/ml_utils.py
+      hash: md5
+      md5: 70ed80d1e3382cdfd85644f23a2380f5
+      size: 6779
+    - path: irondeficiency/scripts/train_test_split.py
+      hash: md5
+      md5: c0223ca7f3679a9dffb4e67779d5bf06
+      size: 13476
+  Hb under donation threshold at 48m with Random Forest classifiers:
+    cmd: python -m irondeficiency.scripts.ml_train_classifier --type decrypted --models
+      random_forest mlp --features standard_FBC_bl_24m HD_FBC_bl_24m --n_splits=5
+      --experiment_name=hb_underdonorthreshold_48m --target hb_underdonorthreshold_48m
+      --balance_data none
+    deps:
+    - path: 
+        /path/to/outputs/data/INTERVAL_preprocessed_decrypted.crypt
+      hash: md5
+      md5: 72f37aead2c3997f44e92c8d9112ff2a
+      size: 184932300
+    - path: 
+        /path/to/outputs/data/INTERVAL_preprocessed_export.crypt
+      hash: md5
+      md5: 61cb766e7c6e00e6f84a7070740ca922
+      size: 77029156
+    - path: irondeficiency/_feature_lists_decrypted.py
+      hash: md5
+      md5: b28eb1fd9d815bb5802436ee4eb949ee
+      size: 40206
+    - path: irondeficiency/_feature_lists_export.py
+      hash: md5
+      md5: 9cecadad456dc61db6fc3516a27fc998
+      size: 6610
+    - path: irondeficiency/ml_model_evaluation.py
+      hash: md5
+      md5: fb78c7a46f61d85a7c0d905ea385063a
+      size: 26226
+    - path: irondeficiency/ml_model_trainer.py
+      hash: md5
+      md5: 62f942a6d8ae7fe545f0714f60b7294d
+      size: 3593
+    - path: irondeficiency/ml_utils.py
+      hash: md5
+      md5: 70ed80d1e3382cdfd85644f23a2380f5
+      size: 6779
+    - path: irondeficiency/scripts/ml_train_classifier.py
+      hash: md5
+      md5: 10daac53d3484badf72f6f2055a9a4b4
+      size: 33030
+    outs:
+    - path: outs/figures/hb_underdonorthreshold_48m_distances_boxplot_random_forest.pdf
+      hash: md5
+      md5: 36673e918be93522fd1c55abd2ea6c59
+      size: 16887
+    - path: outs/figures/hb_underdonorthreshold_48m_ferritins_boxplot_random_forest.pdf
+      hash: md5
+      md5: d5ceefb1d2e1312997ed6574b2cdaa0d
+      size: 17230
+    - path: outs/figures/hb_underdonorthreshold_48m_pr_curve_random_forest.pdf
+      hash: md5
+      md5: 397ca0181a732580691641d926f3c907
+      size: 22428
+    - path: outs/figures/hb_underdonorthreshold_48m_roc_curve_random_forest.pdf
+      hash: md5
+      md5: ad94aed32d9303af7b83978d7bd38dfc
+      size: 18607
+    - path: 
+        outs/text_outs/hb_underdonorthreshold_48m_classification_evaluation_random_forest.txt
+      hash: md5
+      md5: 5fbb311acb7913df73a1c78055f02b7d
+      size: 1171
+  Make train test split for hb deferral classification:
+    cmd: python -m irondeficiency.scripts.train_test_split --target hb_underdonorthreshold
+      --features HD_FBC_bl HD_FBC_bl_24m HD_FBC_bl_ferritin_trialarm HD_FBC_bl_24m_ferritin_trialarm
+      --use_agesex
+    deps:
+    - path: irondeficiency/_feature_lists_decrypted.py
+      hash: md5
+      md5: 6b58b943df57952248254eea5ccf382f
+      size: 49100
+    - path: irondeficiency/_feature_lists_export.py
+      hash: md5
+      md5: 4171cb630ce7c176df94b5ef5c8cb7ad
+      size: 6685
+    - path: irondeficiency/feature_loader.py
+      hash: md5
+      md5: 3bfab777c07cf3cf7affcc07e89fe81d
+      size: 5438
+    - path: irondeficiency/ml_utils.py
+      hash: md5
+      md5: f5599c0eae9424ff441fd02c4d2311cd
+      size: 7837
+    - path: irondeficiency/scripts/train_test_split.py
+      hash: md5
+      md5: c6ce21b4184b2b67ea8413b007d8e487
+      size: 14435
+  Hb under donation threshold with Random Forest classifiers:
+    cmd: python -m irondeficiency.scripts.ml_train_classifier --type decrypted --models
+      xgboost --experiment_name=hb_underdonorthreshold --target hb_underdonorthreshold
+      --features HD_FBC_bl HD_FBC_bl_24m HD_FBC_bl_ferritin_trialarm HD_FBC_bl_24m_ferritin_trialarm
+      --balance_data none --use_agesex
+    deps:
+    - path: 
+        /path/to/outputs/data/train_test_splits/
+      hash: md5
+      md5: a443a3243141bff2d4dec8f2e053566f.dir
+      size: 20107040692
+      nfiles: 198
+    - path: irondeficiency/_feature_lists_decrypted.py
+      hash: md5
+      md5: e3c5f22e913fb00c7736ce4e1bafc103
+      size: 60443
+    - path: irondeficiency/_feature_lists_export.py
+      hash: md5
+      md5: 4171cb630ce7c176df94b5ef5c8cb7ad
+      size: 6685
+    - path: irondeficiency/feature_loader.py
+      hash: md5
+      md5: 939128c517915fc0a52bc43ba0f0bcd7
+      size: 8924
+    - path: irondeficiency/ml_model_evaluation.py
+      hash: md5
+      md5: ad7600641439a05ae67d1f05c23a39f4
+      size: 29011
+    - path: irondeficiency/ml_model_trainer.py
+      hash: md5
+      md5: 62f942a6d8ae7fe545f0714f60b7294d
+      size: 3593
+    - path: irondeficiency/ml_utils.py
+      hash: md5
+      md5: 1050f60f8c82055bfdaef8a0c3de6dde
+      size: 8207
+    - path: irondeficiency/scripts/ml_train_classifier.py
+      hash: md5
+      md5: 2e5c9ecfeef1e1f8e1e279080381ebf0
+      size: 42319
+  Make train test split for ferritin 15 experiments without blood features:
+    cmd: python -m irondeficiency.scripts.train_test_split --use_agesex --use_heightweight
+      --use_pgs --features non_blood
+    deps:
+    - path: irondeficiency/_feature_lists_decrypted.py
+      hash: md5
+      md5: 6b58b943df57952248254eea5ccf382f
+      size: 49100
+    - path: irondeficiency/_feature_lists_export.py
+      hash: md5
+      md5: 4171cb630ce7c176df94b5ef5c8cb7ad
+      size: 6685
+    - path: irondeficiency/feature_loader.py
+      hash: md5
+      md5: 3bfab777c07cf3cf7affcc07e89fe81d
+      size: 5438
+    - path: irondeficiency/ml_utils.py
+      hash: md5
+      md5: f5599c0eae9424ff441fd02c4d2311cd
+      size: 7837
+    - path: irondeficiency/scripts/train_test_split.py
+      hash: md5
+      md5: c6ce21b4184b2b67ea8413b007d8e487
+      size: 14435
+  Ferritin less than 15 (all timepoints) with Random Forest classifiers without FBC:
+    cmd: python -m irondeficiency.scripts.ml_train_classifier --type decrypted --models
+      random_forest --features non_blood --n_splits=5 --experiment_name=ferrlessthan15_alltimepoints_nonblood
+      --use_agesex --use_heightweight --use_pgs 
+      --train_path="/path/to/outputs/data/train_test_splits/INTERVAL_decrypted_train_standard_FBC_bl_ferritin_15_pgs_True.crypt"
+      --val_path="/path/to/outputs/data/train_test_splits/INTERVAL_decrypted_val_standard_FBC_bl_ferritin_15_pgs_True.crypt"
+      --test_path="/path/to/outputs/data/train_test_splits/INTERVAL_decrypted_test_standard_FBC_bl_ferritin_15_pgs_True.crypt"
+    deps:
+    - path: 
+        /path/to/outputs/data/train_test_splits/
+      hash: md5
+      md5: 9f09d2e1ca376c8d0748901d80b97971.dir
+      size: 19924153436
+      nfiles: 198
+    - path: irondeficiency/_feature_lists_decrypted.py
+      hash: md5
+      md5: e3c5f22e913fb00c7736ce4e1bafc103
+      size: 60443
+    - path: irondeficiency/_feature_lists_export.py
+      hash: md5
+      md5: 4171cb630ce7c176df94b5ef5c8cb7ad
+      size: 6685
+    - path: irondeficiency/feature_loader.py
+      hash: md5
+      md5: 939128c517915fc0a52bc43ba0f0bcd7
+      size: 8924
+    - path: irondeficiency/ml_model_evaluation.py
+      hash: md5
+      md5: ad7600641439a05ae67d1f05c23a39f4
+      size: 29011
+    - path: irondeficiency/ml_model_trainer.py
+      hash: md5
+      md5: 62f942a6d8ae7fe545f0714f60b7294d
+      size: 3593
+    - path: irondeficiency/ml_utils.py
+      hash: md5
+      md5: 1050f60f8c82055bfdaef8a0c3de6dde
+      size: 8207
+    - path: irondeficiency/scripts/ml_train_classifier.py
+      hash: md5
+      md5: 2e5c9ecfeef1e1f8e1e279080381ebf0
+      size: 42319
+    outs:
+    - path: outs/figures/ferrlessthan15_alltimepoints_nonblood_pr_curve_random_forest.pdf
+      hash: md5
+      md5: 7a5d2dc01cfd20cd24b87c009d29172f
+      size: 24039
+    - path: outs/figures/ferrlessthan15_alltimepoints_nonblood_roc_curve_random_forest.pdf
+      hash: md5
+      md5: b5a52cfa9156f2eadb9f33ea670f8ab1
+      size: 20093
+    - path: 
+        outs/text_outs/ferrlessthan15_alltimepoints_nonblood_classification_evaluation_random_forest.txt
+      hash: md5
+      md5: ed97316fb8c820ea2b66ac4a7c3a934e
+      size: 728
+  Ferritin less than 15 (all timepoints) with Random Forest classifiers and PGS:
+    cmd: python -m irondeficiency.scripts.ml_train_classifier --type decrypted --models
+      random_forest --features standard_FBC_bl HGB_bl --n_splits=5 --experiment_name=ferrlessthan15_alltimepoints_pgs
+      --use_agesex --use_pgs --use_heightweight 
+      --train_path="/path/to/outputs/data/train_test_splits/INTERVAL_decrypted_train_standard_FBC_bl_ferritin_15_pgs_True.crypt"
+      --val_path="/path/to/outputs/data/train_test_splits/INTERVAL_decrypted_val_standard_FBC_bl_ferritin_15_pgs_True.crypt"
+      --test_path="/path/to/outputs/data/train_test_splits/INTERVAL_decrypted_test_standard_FBC_bl_ferritin_15_pgs_True.crypt"
+    deps:
+    - path: 
+        /path/to/outputs/data/train_test_splits/
+      hash: md5
+      md5: 9f09d2e1ca376c8d0748901d80b97971.dir
+      size: 19924153436
+      nfiles: 198
+    - path: irondeficiency/_feature_lists_decrypted.py
+      hash: md5
+      md5: e3c5f22e913fb00c7736ce4e1bafc103
+      size: 60443
+    - path: irondeficiency/_feature_lists_export.py
+      hash: md5
+      md5: 4171cb630ce7c176df94b5ef5c8cb7ad
+      size: 6685
+    - path: irondeficiency/feature_loader.py
+      hash: md5
+      md5: 939128c517915fc0a52bc43ba0f0bcd7
+      size: 8924
+    - path: irondeficiency/ml_model_evaluation.py
+      hash: md5
+      md5: ad7600641439a05ae67d1f05c23a39f4
+      size: 29011
+    - path: irondeficiency/ml_model_trainer.py
+      hash: md5
+      md5: 62f942a6d8ae7fe545f0714f60b7294d
+      size: 3593
+    - path: irondeficiency/ml_utils.py
+      hash: md5
+      md5: 1050f60f8c82055bfdaef8a0c3de6dde
+      size: 8207
+    - path: irondeficiency/scripts/ml_train_classifier.py
+      hash: md5
+      md5: 2e5c9ecfeef1e1f8e1e279080381ebf0
+      size: 42319
+    outs:
+    - path: outs/figures/ferrlessthan15_alltimepoints_pgs_pr_curve_random_forest.pdf
+      hash: md5
+      md5: 09d82491ce87d13455679d0c6957cb5b
+      size: 28107
+    - path: outs/figures/ferrlessthan15_alltimepoints_pgs_roc_curve_random_forest.pdf
+      hash: md5
+      md5: 495242aa24aebf9f0680fe10dce90370
+      size: 20727
+    - path: 
+        outs/text_outs/ferrlessthan15_alltimepoints_pgs_classification_evaluation_random_forest.txt
+      hash: md5
+      md5: 3e70b7aa501636db0096b35e599888d5
+      size: 1454
+  Make train test split for ferritin 15 experiments (without PGS):
+    cmd: python -m irondeficiency.scripts.train_test_split --use_agesex --use_analyser_ID
+      --use_newdonor_status
+    deps:
+    - path: irondeficiency/_feature_lists_decrypted.py
+      hash: md5
+      md5: 6b58b943df57952248254eea5ccf382f
+      size: 49100
+    - path: irondeficiency/_feature_lists_export.py
+      hash: md5
+      md5: 4171cb630ce7c176df94b5ef5c8cb7ad
+      size: 6685
+    - path: irondeficiency/feature_loader.py
+      hash: md5
+      md5: 3bfab777c07cf3cf7affcc07e89fe81d
+      size: 5438
+    - path: irondeficiency/ml_utils.py
+      hash: md5
+      md5: f5599c0eae9424ff441fd02c4d2311cd
+      size: 7837
+    - path: irondeficiency/scripts/train_test_split.py
+      hash: md5
+      md5: c6ce21b4184b2b67ea8413b007d8e487
+      size: 14435
+  Make train test split for ferritin 15 experiments (with PGS):
+    cmd: python -m irondeficiency.scripts.train_test_split --use_agesex --use_pgs
+      --use_analyser_ID
+    deps:
+    - path: irondeficiency/_feature_lists_decrypted.py
+      hash: md5
+      md5: 6b58b943df57952248254eea5ccf382f
+      size: 49100
+    - path: irondeficiency/_feature_lists_export.py
+      hash: md5
+      md5: 4171cb630ce7c176df94b5ef5c8cb7ad
+      size: 6685
+    - path: irondeficiency/feature_loader.py
+      hash: md5
+      md5: 3bfab777c07cf3cf7affcc07e89fe81d
+      size: 5438
+    - path: irondeficiency/ml_utils.py
+      hash: md5
+      md5: f5599c0eae9424ff441fd02c4d2311cd
+      size: 7837
+    - path: irondeficiency/scripts/train_test_split.py
+      hash: md5
+      md5: c6ce21b4184b2b67ea8413b007d8e487
+      size: 14435
+  Ferritin less than 15 (all timepoints) standard FBC PGS comparison:
+    cmd: python -m irondeficiency.scripts.ml_train_classifier --type decrypted --models
+      random_forest --features standard_FBC_bl HGB_bl --n_splits=5 --experiment_name=ferrlessthan15_alltimepoints_standardFBC_nopgs
+      --use_agesex --use_heightweight 
+      --train_path="/path/to/outputs/data/train_test_splits/INTERVAL_decrypted_train_standard_FBC_bl_ferritin_15_pgs_True.crypt"
+      --val_path="/path/to/outputs/data/train_test_splits/INTERVAL_decrypted_val_standard_FBC_bl_ferritin_15_pgs_True.crypt"
+      --test_path="/path/to/outputs/data/train_test_splits/INTERVAL_decrypted_test_standard_FBC_bl_ferritin_15_pgs_True.crypt"
+    deps:
+    - path: 
+        /path/to/outputs/data/train_test_splits/
+      hash: md5
+      md5: 9f09d2e1ca376c8d0748901d80b97971.dir
+      size: 19924153436
+      nfiles: 198
+    - path: irondeficiency/_feature_lists_decrypted.py
+      hash: md5
+      md5: e3c5f22e913fb00c7736ce4e1bafc103
+      size: 60443
+    - path: irondeficiency/_feature_lists_export.py
+      hash: md5
+      md5: 4171cb630ce7c176df94b5ef5c8cb7ad
+      size: 6685
+    - path: irondeficiency/feature_loader.py
+      hash: md5
+      md5: 939128c517915fc0a52bc43ba0f0bcd7
+      size: 8924
+    - path: irondeficiency/ml_model_evaluation.py
+      hash: md5
+      md5: ad7600641439a05ae67d1f05c23a39f4
+      size: 29011
+    - path: irondeficiency/ml_model_trainer.py
+      hash: md5
+      md5: 62f942a6d8ae7fe545f0714f60b7294d
+      size: 3593
+    - path: irondeficiency/ml_utils.py
+      hash: md5
+      md5: 1050f60f8c82055bfdaef8a0c3de6dde
+      size: 8207
+    - path: irondeficiency/scripts/ml_train_classifier.py
+      hash: md5
+      md5: 2e5c9ecfeef1e1f8e1e279080381ebf0
+      size: 42319
+    outs:
+    - path: 
+        outs/figures/ferrlessthan15_alltimepoints_standardFBC_nopgs_pr_curve_random_forest.pdf
+      hash: md5
+      md5: 36fd0d326caf48616d290894c2845190
+      size: 27589
+    - path: 
+        outs/figures/ferrlessthan15_alltimepoints_standardFBC_nopgs_roc_curve_random_forest.pdf
+      hash: md5
+      md5: 522fd6bd4e2dbda4352fa16accc6d739
+      size: 20728
+    - path: 
+        outs/text_outs/ferrlessthan15_alltimepoints_standardFBC_nopgs_classification_evaluation_random_forest.txt
+      hash: md5
+      md5: 812c64cb345850ff3b4995cc1893ab13
+      size: 1481
+  Ferritin less than 15 (all timepoints) with Random Forest classifiers without FBC and genetics:
+    cmd: python -m irondeficiency.scripts.ml_train_classifier --type decrypted --models
+      random_forest --features non_blood --n_splits=5 --experiment_name=ferrlessthan15_alltimepoints_nonblood_nongenetic
+      --use_agesex --use_heightweight 
+      --train_path="/path/to/outputs/data/train_test_splits/INTERVAL_decrypted_train_standard_FBC_bl_ferritin_15_pgs_True.crypt"
+      --val_path="/path/to/outputs/data/train_test_splits/INTERVAL_decrypted_val_standard_FBC_bl_ferritin_15_pgs_True.crypt"
+      --test_path="/path/to/outputs/data/train_test_splits/INTERVAL_decrypted_test_standard_FBC_bl_ferritin_15_pgs_True.crypt"
+    deps:
+    - path: 
+        /path/to/outputs/data/train_test_splits/
+      hash: md5
+      md5: 9f09d2e1ca376c8d0748901d80b97971.dir
+      size: 19924153436
+      nfiles: 198
+    - path: irondeficiency/_feature_lists_decrypted.py
+      hash: md5
+      md5: e3c5f22e913fb00c7736ce4e1bafc103
+      size: 60443
+    - path: irondeficiency/_feature_lists_export.py
+      hash: md5
+      md5: 4171cb630ce7c176df94b5ef5c8cb7ad
+      size: 6685
+    - path: irondeficiency/feature_loader.py
+      hash: md5
+      md5: 939128c517915fc0a52bc43ba0f0bcd7
+      size: 8924
+    - path: irondeficiency/ml_model_evaluation.py
+      hash: md5
+      md5: ad7600641439a05ae67d1f05c23a39f4
+      size: 29011
+    - path: irondeficiency/ml_model_trainer.py
+      hash: md5
+      md5: 62f942a6d8ae7fe545f0714f60b7294d
+      size: 3593
+    - path: irondeficiency/ml_utils.py
+      hash: md5
+      md5: 1050f60f8c82055bfdaef8a0c3de6dde
+      size: 8207
+    - path: irondeficiency/scripts/ml_train_classifier.py
+      hash: md5
+      md5: 2e5c9ecfeef1e1f8e1e279080381ebf0
+      size: 42319
+    outs:
+    - path: 
+        outs/figures/ferrlessthan15_alltimepoints_nonblood_nongenetic_pr_curve_random_forest.pdf
+      hash: md5
+      md5: b597cfd622fb3904797cceb17b108c3c
+      size: 23688
+    - path: 
+        outs/figures/ferrlessthan15_alltimepoints_nonblood_nongenetic_roc_curve_random_forest.pdf
+      hash: md5
+      md5: d84d28144189952ba3734792cc47051e
+      size: 19875
+    - path: 
+        outs/text_outs/ferrlessthan15_alltimepoints_nonblood_nongenetic_classification_evaluation_random_forest.txt
+      hash: md5
+      md5: 2e3a0322ba07092433417cb467426528
+      size: 723
+  Clean decrypted Sysmex data for STRIDES:
+    cmd: python -m irondeficiency.scripts.technical_clean --dataset STRIDES
+    deps:
+    - path: irondeficiency/scripts/technical_clean.py
+      hash: md5
+      md5: 98219d4b8e5fec7f405d3f7aa266e114
+      size: 19217
+    - path: irondeficiency/utils.py
+      hash: md5
+      md5: c0c77363b3900369a76f5f148ae7846e
+      size: 12184
+    params:
+      params.yaml:
+        out_dir: /path/to/outputs
+    outs:
+    - path: 
+        /path/to/outputs/data/STRIDES_decrypted.crypt
+      hash: md5
+      md5: 70e9d6310e83ab2cf69a94cdb1a99273
+      size: 22690188
+  Make train test splits:
+    cmd: python -m irondeficiency.scripts.train_test_split_script
+    deps:
+    - path: 
+        /path/to/outputs/data/INTERVAL_preprocessed_decrypted.crypt
+      hash: md5
+      md5: b03934476d5f5513240b3f9b95e84af2
+      size: 324384376
+    - path: 
+        /path/to/outputs/data/INTERVAL_preprocessed_decrypted_long.crypt
+      hash: md5
+      md5: 3c4ad5203377d6f2ca37d3c18239e434
+      size: 328679588
+    - path: 
+        /path/to/outputs/data/INTERVAL_preprocessed_export.crypt
+      hash: md5
+      md5: cd2948eea4c70d710409322ee28228e6
+      size: 122601740
+    - path: irondeficiency/_feature_lists_decrypted.py
+      hash: md5
+      md5: e735efb1f013eab920fadc8f2f336303
+      size: 60994
+    - path: irondeficiency/_feature_lists_export.py
+      hash: md5
+      md5: 4171cb630ce7c176df94b5ef5c8cb7ad
+      size: 6685
+    - path: irondeficiency/feature_loader.py
+      hash: md5
+      md5: c6b4b6a3604006e8e2147542917a54fb
+      size: 9961
+    - path: irondeficiency/ml_utils.py
+      hash: md5
+      md5: ff80919ecc1e26f646dca9e2cda05aa9
+      size: 8324
+    - path: irondeficiency/scripts/train_test_split.py
+      hash: md5
+      md5: cbcfe8dd8b5c9166fd06aa4fbf21d154
+      size: 16675
+    - path: irondeficiency/scripts/train_test_split_script.py
+      hash: md5
+      md5: 9a990d505ab7cb28944c3de5c44a2c7a
+      size: 4129
+    outs:
+    - path: 
+        /path/to/outputs/data/train_test_splits/
+      hash: md5
+      md5: 760fb6f27274d7cae3cec867e5868ad5.dir
+      size: 29931738468
+      nfiles: 306
+  Make three CBC distribution plots by iron status:
+    cmd: python -m irondeficiency.scripts.make_threeCBC_displots --type=export
+    deps:
+    - path: 
+        /path/to/outputs/data/INTERVAL_preprocessed_export.crypt
+      hash: md5
+      md5: cd2948eea4c70d710409322ee28228e6
+      size: 122601740
+    - path: irondeficiency/scripts/make_threeCBC_displots.py
+      hash: md5
+      md5: 22a6cdd936d5a3f2961270315c7ba5d7
+      size: 7782
+    outs:
+    - path: outs/figures/results_figures_final/three_iron_features_plots.pdf
+      hash: md5
+      md5: 68330b294d137c249cca15ea7caffe4e
+      size: 39688
+    - path: outs/figures/results_figures_final/three_iron_features_plots.svg
+      hash: md5
+      md5: 9f22478aa347d6be1ba0883a044c63b1
+      size: 348071
+  Blood type O classification on HD-FBC with Random Forest classifiers:
+    cmd: python -m irondeficiency.scripts.ml_train_classifier --type decrypted --models
+      random_forest --features HD_FBC_uncorr_alltimepoints --n_splits=5 --experiment_name=ABOclasser
+      --target bloodtype_O --shap_explanations
+    deps:
+    - path: 
+        /path/to/outputs/data/train_test_splits/
+      hash: md5
+      md5: e09dbac71f241a1ad58f0eb3ad68027e.dir
+      size: 19931580512
+      nfiles: 198
+    - path: irondeficiency/_feature_lists_decrypted.py
+      hash: md5
+      md5: adeef567b3247412f4f6fe42e46fb081
+      size: 59037
+    - path: irondeficiency/_feature_lists_export.py
+      hash: md5
+      md5: 4171cb630ce7c176df94b5ef5c8cb7ad
+      size: 6685
+    - path: irondeficiency/ml_model_evaluation.py
+      hash: md5
+      md5: ad7600641439a05ae67d1f05c23a39f4
+      size: 29011
+    - path: irondeficiency/ml_model_trainer.py
+      hash: md5
+      md5: 62f942a6d8ae7fe545f0714f60b7294d
+      size: 3593
+    - path: irondeficiency/ml_utils.py
+      hash: md5
+      md5: 6036120f7d60e53eaffb79bff49ed339
+      size: 8413
+    - path: irondeficiency/scripts/ml_train_classifier.py
+      hash: md5
+      md5: f06ecafbcd1bbceaac0fef659d0c8641
+      size: 41186
+    outs:
+    - path: outs/figures/ABOclasser_pr_curve_random_forest.pdf
+      hash: md5
+      md5: c63799c1fcb0d0573de3ef2c65e4b35b
+      size: 30722
+    - path: outs/figures/ABOclasser_roc_curve_random_forest.pdf
+      hash: md5
+      md5: 58230d1c76f45e4863b313a85c133975
+      size: 28868
+    - path: outs/text_outs/ABOclasser_classification_evaluation_random_forest.txt
+      hash: md5
+      md5: 6cf5235c940b967f669b76a19e93adb8
+      size: 760
+  Rhd positive classification on HD-FBC with Random Forest classifiers:
+    cmd: python -m irondeficiency.scripts.ml_train_classifier --type decrypted --models
+      random_forest --features HD_FBC_uncorr_alltimepoints --n_splits=5 --experiment_name=RhDclasser
+      --target rhd_positive --shap_explanations
+    deps:
+    - path: 
+        /path/to/outputs/data/train_test_splits/
+      hash: md5
+      md5: e09dbac71f241a1ad58f0eb3ad68027e.dir
+      size: 19931580512
+      nfiles: 198
+    - path: irondeficiency/_feature_lists_decrypted.py
+      hash: md5
+      md5: adeef567b3247412f4f6fe42e46fb081
+      size: 59037
+    - path: irondeficiency/_feature_lists_export.py
+      hash: md5
+      md5: 4171cb630ce7c176df94b5ef5c8cb7ad
+      size: 6685
+    - path: irondeficiency/ml_model_evaluation.py
+      hash: md5
+      md5: ad7600641439a05ae67d1f05c23a39f4
+      size: 29011
+    - path: irondeficiency/ml_model_trainer.py
+      hash: md5
+      md5: 62f942a6d8ae7fe545f0714f60b7294d
+      size: 3593
+    - path: irondeficiency/ml_utils.py
+      hash: md5
+      md5: 6036120f7d60e53eaffb79bff49ed339
+      size: 8413
+    - path: irondeficiency/scripts/ml_train_classifier.py
+      hash: md5
+      md5: f06ecafbcd1bbceaac0fef659d0c8641
+      size: 41186
+    outs:
+    - path: outs/figures/RhDclasser_pr_curve_random_forest.pdf
+      hash: md5
+      md5: 11ca45d0aa1c554711ab6d8173f482c5
+      size: 28030
+    - path: outs/figures/RhDclasser_roc_curve_random_forest.pdf
+      hash: md5
+      md5: c4399063cedbf96cb9b50e8f72b64d34
+      size: 27967
+    - path: outs/text_outs/RhDclasser_classification_evaluation_random_forest.txt
+      hash: md5
+      md5: 96bd21e1c9071135b0701d90a461b003
+      size: 728
+  Ferritin less than 15 (all timepoints) classifier:
+    cmd: python -m irondeficiency.scripts.ml_train_classifier --type decrypted --models
+      xgboost --features standard_FBC_alltimepoints standard_FBC_RetHe_alltimepoints
+      HD_FBC_uncorr_alltimepoints --n_splits=5 --experiment_name=ferrlessthan15_alltimepoints
+      --use_agesex --use_analyser_ID 
+      --train_path="/path/to/outputs/data/train_test_splits/INTERVAL_decrypted_train_HD_FBC_alltimepoints_ferritin_15_pgs_False.crypt"
+      --val_path="/path/to/outputs/data/train_test_splits/INTERVAL_decrypted_val_HD_FBC_alltimepoints_ferritin_15_pgs_False.crypt"
+      --test_path="/path/to/outputs/data/train_test_splits/INTERVAL_decrypted_test_HD_FBC_alltimepoints_ferritin_15_pgs_False.crypt"
+      --shap_explanations
+    deps:
+    - path: 
+        /path/to/outputs/data/train_test_splits/
+      hash: md5
+      md5: 760fb6f27274d7cae3cec867e5868ad5.dir
+      size: 29931738468
+      nfiles: 306
+    - path: irondeficiency/_feature_lists_decrypted.py
+      hash: md5
+      md5: e735efb1f013eab920fadc8f2f336303
+      size: 60994
+    - path: irondeficiency/_feature_lists_export.py
+      hash: md5
+      md5: 4171cb630ce7c176df94b5ef5c8cb7ad
+      size: 6685
+    - path: irondeficiency/feature_loader.py
+      hash: md5
+      md5: c6b4b6a3604006e8e2147542917a54fb
+      size: 9961
+    - path: irondeficiency/ml_model_evaluation.py
+      hash: md5
+      md5: bef5168d34d41f87159f909622dec4ed
+      size: 29971
+    - path: irondeficiency/ml_model_trainer.py
+      hash: md5
+      md5: 3c3c3e3abce901426b5c75f52b0c407f
+      size: 3646
+    - path: irondeficiency/ml_utils.py
+      hash: md5
+      md5: ff80919ecc1e26f646dca9e2cda05aa9
+      size: 8324
+    - path: irondeficiency/scripts/ml_train_classifier.py
+      hash: md5
+      md5: 859a738347d4838c15312d20905ce57b
+      size: 26732
+    outs:
+    - path: 
+        outs/model_predictions/ferrlessthan15_alltimepoints_predictions_xgboost_HD_FBC_uncorr_alltimepoints.csv
+      hash: md5
+      md5: c6de4140c891bcccc252444ecb60153e
+      size: 98159490
+    - path: 
+        outs/model_predictions/ferrlessthan15_alltimepoints_predictions_xgboost_standard_FBC_alltimepoints.csv
+      hash: md5
+      md5: 8e9acbefc9b2d147fc90b91c68f8cfa1
+      size: 98158808
+  Sex classification on HD-FBC classifier:
+    cmd: python -m irondeficiency.scripts.ml_train_classifier --type decrypted --models
+      xgboost --features HD_FBC_uncorr_alltimepoints --n_splits=5 --experiment_name=sexclasser
+      --target sex --shap_explanations --use_model_predictions_directly
+    deps:
+    - path: 
+        /path/to/outputs/data/train_test_splits/
+      hash: md5
+      md5: 760fb6f27274d7cae3cec867e5868ad5.dir
+      size: 29931738468
+      nfiles: 306
+    - path: irondeficiency/_feature_lists_decrypted.py
+      hash: md5
+      md5: e735efb1f013eab920fadc8f2f336303
+      size: 60994
+    - path: irondeficiency/_feature_lists_export.py
+      hash: md5
+      md5: 4171cb630ce7c176df94b5ef5c8cb7ad
+      size: 6685
+    - path: irondeficiency/ml_model_evaluation.py
+      hash: md5
+      md5: bef5168d34d41f87159f909622dec4ed
+      size: 29971
+    - path: irondeficiency/ml_model_trainer.py
+      hash: md5
+      md5: 3c3c3e3abce901426b5c75f52b0c407f
+      size: 3646
+    - path: irondeficiency/ml_utils.py
+      hash: md5
+      md5: ff80919ecc1e26f646dca9e2cda05aa9
+      size: 8324
+    - path: irondeficiency/scripts/ml_train_classifier.py
+      hash: md5
+      md5: 859a738347d4838c15312d20905ce57b
+      size: 26732
+  Blood type O classification on HD-FBC classifier:
+    cmd: python -m irondeficiency.scripts.ml_train_classifier --type decrypted --models
+      xgboost --features HD_FBC_uncorr_alltimepoints --n_splits=5 --experiment_name=ABOclasser
+      --target bloodtype_O --shap_explanations --use_model_predictions_directly
+    deps:
+    - path: 
+        /path/to/outputs/data/train_test_splits/
+      hash: md5
+      md5: 760fb6f27274d7cae3cec867e5868ad5.dir
+      size: 29931738468
+      nfiles: 306
+    - path: irondeficiency/_feature_lists_decrypted.py
+      hash: md5
+      md5: e735efb1f013eab920fadc8f2f336303
+      size: 60994
+    - path: irondeficiency/_feature_lists_export.py
+      hash: md5
+      md5: 4171cb630ce7c176df94b5ef5c8cb7ad
+      size: 6685
+    - path: irondeficiency/ml_model_evaluation.py
+      hash: md5
+      md5: bef5168d34d41f87159f909622dec4ed
+      size: 29971
+    - path: irondeficiency/ml_model_trainer.py
+      hash: md5
+      md5: 3c3c3e3abce901426b5c75f52b0c407f
+      size: 3646
+    - path: irondeficiency/ml_utils.py
+      hash: md5
+      md5: ff80919ecc1e26f646dca9e2cda05aa9
+      size: 8324
+    - path: irondeficiency/scripts/ml_train_classifier.py
+      hash: md5
+      md5: 859a738347d4838c15312d20905ce57b
+      size: 26732
+  Rhd positive classification on HD-FBC classifier:
+    cmd: python -m irondeficiency.scripts.ml_train_classifier --type decrypted --models
+      xgboost --features HD_FBC_uncorr_alltimepoints --n_splits=5 --experiment_name=RhDclasser
+      --target rhd_positive --shap_explanations --use_model_predictions_directly
+    deps:
+    - path: 
+        /path/to/outputs/data/train_test_splits/
+      hash: md5
+      md5: 760fb6f27274d7cae3cec867e5868ad5.dir
+      size: 29931738468
+      nfiles: 306
+    - path: irondeficiency/_feature_lists_decrypted.py
+      hash: md5
+      md5: e735efb1f013eab920fadc8f2f336303
+      size: 60994
+    - path: irondeficiency/_feature_lists_export.py
+      hash: md5
+      md5: 4171cb630ce7c176df94b5ef5c8cb7ad
+      size: 6685
+    - path: irondeficiency/ml_model_evaluation.py
+      hash: md5
+      md5: bef5168d34d41f87159f909622dec4ed
+      size: 29971
+    - path: irondeficiency/ml_model_trainer.py
+      hash: md5
+      md5: 3c3c3e3abce901426b5c75f52b0c407f
+      size: 3646
+    - path: irondeficiency/ml_utils.py
+      hash: md5
+      md5: ff80919ecc1e26f646dca9e2cda05aa9
+      size: 8324
+    - path: irondeficiency/scripts/ml_train_classifier.py
+      hash: md5
+      md5: 859a738347d4838c15312d20905ce57b
+      size: 26732
+  Generate ML results (male, not NAID):
+    cmd: python -m irondeficiency.scripts.ML_results_panel --sex="M"
+    deps:
+    - path: 
+        /path/to/outputs/deltadahl_ferritin_results/250501_test_predictions.csv
+      hash: md5
+      md5: b61ff2e0a5b1e0d2ca97c55eba7a7493
+      size: 343408
+    - path: irondeficiency/scripts/ML_results_panel.py
+      hash: md5
+      md5: 0c28edc50e68acd757c368a534bae21f
+      size: 109529
+    - path: 
+        outs/model_predictions/ferrlessthan15_alltimepoints_predictions_xgboost_HD_FBC_uncorr_alltimepoints.csv
+      hash: md5
+      md5: a1fa46aa3b285cf9e766abe08344f03d
+      size: 98159781
+    - path: 
+        outs/model_predictions/ferrlessthan15_alltimepoints_predictions_xgboost_standard_FBC_alltimepoints.csv
+      hash: md5
+      md5: ed87a3a813f8958e2831f38a5ece51f5
+      size: 98159127
+    params:
+      params.yaml:
+        out_dir: /path/to/outputs
+  Generate ML results (female, not NAID):
+    cmd: python -m irondeficiency.scripts.ML_results_panel --sex="F"
+    deps:
+    - path: 
+        /path/to/outputs/deltadahl_ferritin_results/250501_test_predictions.csv
+      hash: md5
+      md5: b61ff2e0a5b1e0d2ca97c55eba7a7493
+      size: 343408
+    - path: irondeficiency/scripts/ML_results_panel.py
+      hash: md5
+      md5: 0c28edc50e68acd757c368a534bae21f
+      size: 109529
+    - path: 
+        outs/model_predictions/ferrlessthan15_alltimepoints_predictions_xgboost_HD_FBC_uncorr_alltimepoints.csv
+      hash: md5
+      md5: a1fa46aa3b285cf9e766abe08344f03d
+      size: 98159781
+    - path: 
+        outs/model_predictions/ferrlessthan15_alltimepoints_predictions_xgboost_standard_FBC_alltimepoints.csv
+      hash: md5
+      md5: ed87a3a813f8958e2831f38a5ece51f5
+      size: 98159127
+    params:
+      params.yaml:
+        out_dir: /path/to/outputs
+  Generate ML results (male, NAID):
+    cmd: python -m irondeficiency.scripts.ML_results_panel --sex="M" --naid
+    deps:
+    - path: 
+        /path/to/outputs/deltadahl_ferritin_results/250501_test_predictions.csv
+      hash: md5
+      md5: b61ff2e0a5b1e0d2ca97c55eba7a7493
+      size: 343408
+    - path: irondeficiency/scripts/ML_results_panel.py
+      hash: md5
+      md5: 0c28edc50e68acd757c368a534bae21f
+      size: 109529
+    - path: 
+        outs/model_predictions/ferrlessthan15_alltimepoints_predictions_xgboost_HD_FBC_uncorr_alltimepoints.csv
+      hash: md5
+      md5: a1fa46aa3b285cf9e766abe08344f03d
+      size: 98159781
+    - path: 
+        outs/model_predictions/ferrlessthan15_alltimepoints_predictions_xgboost_standard_FBC_alltimepoints.csv
+      hash: md5
+      md5: ed87a3a813f8958e2831f38a5ece51f5
+      size: 98159127
+    params:
+      params.yaml:
+        out_dir: /path/to/outputs
+  Generate ML results (female, NAID):
+    cmd: python -m irondeficiency.scripts.ML_results_panel --sex="F" --naid
+    deps:
+    - path: 
+        /path/to/outputs/deltadahl_ferritin_results/250501_test_predictions.csv
+      hash: md5
+      md5: b61ff2e0a5b1e0d2ca97c55eba7a7493
+      size: 343408
+    - path: irondeficiency/scripts/ML_results_panel.py
+      hash: md5
+      md5: 0c28edc50e68acd757c368a534bae21f
+      size: 109529
+    - path: 
+        outs/model_predictions/ferrlessthan15_alltimepoints_predictions_xgboost_HD_FBC_uncorr_alltimepoints.csv
+      hash: md5
+      md5: a1fa46aa3b285cf9e766abe08344f03d
+      size: 98159781
+    - path: 
+        outs/model_predictions/ferrlessthan15_alltimepoints_predictions_xgboost_standard_FBC_alltimepoints.csv
+      hash: md5
+      md5: ed87a3a813f8958e2831f38a5ece51f5
+      size: 98159127
+    params:
+      params.yaml:
+        out_dir: /path/to/outputs
+  Make Multi-CBC vs Ferritin at baseline spline plot:
+    cmd: python -m irondeficiency.scripts.make_multispline --type=export
+    deps:
+    - path: 
+        /path/to/outputs/data/INTERVAL_preprocessed_export.crypt
+      hash: md5
+      md5: cd2948eea4c70d710409322ee28228e6
+      size: 122601740
+    - path: irondeficiency/scripts/make_multispline.py
+      hash: md5
+      md5: fd5d0238b83e275b49c806930bf1ae6a
+      size: 4392
+    outs:
+    - path: outs/figures/results_figures_final/multi_spline_FBC_ferritin.pdf
+      hash: md5
+      md5: d26edf40f04adf6ea6b598c5eec2e07e
+      size: 16983
+  Ferritin less than 15 (all timepoints) classifier (multilevel, no RET, no PLT-F):
+    cmd: python -m irondeficiency.scripts.ml_train_classifier --type decrypted --models
+      xgboost --features standard_FBC_alltimepoints HD-FBC_noGaussian_noRET_noPLTF_noIP
+      HD-FBC_noGaussian_noRET_noPLTF HD_FBC_noRET_noPLTF --n_splits=5 --experiment_name=ferrlessthan15_alltimepoints_multilevel_noRET_noPLTF
+      --use_agesex --use_analyser_ID 
+      --train_path="/path/to/outputs/data/train_test_splits/INTERVAL_decrypted_train_HD_FBC_alltimepoints_ferritin_15_pgs_False.crypt"
+      --val_path="/path/to/outputs/data/train_test_splits/INTERVAL_decrypted_val_HD_FBC_alltimepoints_ferritin_15_pgs_False.crypt"
+      --test_path="/path/to/outputs/data/train_test_splits/INTERVAL_decrypted_test_HD_FBC_alltimepoints_ferritin_15_pgs_False.crypt"
+    deps:
+    - path: 
+        /path/to/outputs/data/train_test_splits/
+      hash: md5
+      md5: 760fb6f27274d7cae3cec867e5868ad5.dir
+      size: 29931738468
+      nfiles: 306
+    - path: irondeficiency/_feature_lists_decrypted.py
+      hash: md5
+      md5: e735efb1f013eab920fadc8f2f336303
+      size: 60994
+    - path: irondeficiency/_feature_lists_export.py
+      hash: md5
+      md5: 4171cb630ce7c176df94b5ef5c8cb7ad
+      size: 6685
+    - path: irondeficiency/feature_loader.py
+      hash: md5
+      md5: c6b4b6a3604006e8e2147542917a54fb
+      size: 9961
+    - path: irondeficiency/ml_model_evaluation.py
+      hash: md5
+      md5: bef5168d34d41f87159f909622dec4ed
+      size: 29971
+    - path: irondeficiency/ml_model_trainer.py
+      hash: md5
+      md5: 3c3c3e3abce901426b5c75f52b0c407f
+      size: 3646
+    - path: irondeficiency/ml_utils.py
+      hash: md5
+      md5: ff80919ecc1e26f646dca9e2cda05aa9
+      size: 8324
+    - path: irondeficiency/scripts/ml_train_classifier.py
+      hash: md5
+      md5: 859a738347d4838c15312d20905ce57b
+      size: 26732
+  Ferritin less than 15 (all timepoints) classifier (multilevel):
+    cmd: python -m irondeficiency.scripts.ml_train_classifier --type decrypted --models
+      xgboost --features standard_FBC_alltimepoints HD-FBC_noGaussian_noIP HD_FBC_noGaussian
+      HD_FBC_uncorr_alltimepoints --n_splits=5 --experiment_name=ferrlessthan15_alltimepoints_multilevel
+      --use_agesex --use_analyser_ID 
+      --train_path="/path/to/outputs/data/train_test_splits/INTERVAL_decrypted_train_HD_FBC_alltimepoints_ferritin_15_pgs_False.crypt"
+      --val_path="/path/to/outputs/data/train_test_splits/INTERVAL_decrypted_val_HD_FBC_alltimepoints_ferritin_15_pgs_False.crypt"
+      --test_path="/path/to/outputs/data/train_test_splits/INTERVAL_decrypted_test_HD_FBC_alltimepoints_ferritin_15_pgs_False.crypt"
+    deps:
+    - path: 
+        /path/to/outputs/data/train_test_splits/
+      hash: md5
+      md5: 760fb6f27274d7cae3cec867e5868ad5.dir
+      size: 29931738468
+      nfiles: 306
+    - path: irondeficiency/_feature_lists_decrypted.py
+      hash: md5
+      md5: e735efb1f013eab920fadc8f2f336303
+      size: 60994
+    - path: irondeficiency/_feature_lists_export.py
+      hash: md5
+      md5: 4171cb630ce7c176df94b5ef5c8cb7ad
+      size: 6685
+    - path: irondeficiency/feature_loader.py
+      hash: md5
+      md5: c6b4b6a3604006e8e2147542917a54fb
+      size: 9961
+    - path: irondeficiency/ml_model_evaluation.py
+      hash: md5
+      md5: bef5168d34d41f87159f909622dec4ed
+      size: 29971
+    - path: irondeficiency/ml_model_trainer.py
+      hash: md5
+      md5: 3c3c3e3abce901426b5c75f52b0c407f
+      size: 3646
+    - path: irondeficiency/ml_utils.py
+      hash: md5
+      md5: ff80919ecc1e26f646dca9e2cda05aa9
+      size: 8324
+    - path: irondeficiency/scripts/ml_train_classifier.py
+      hash: md5
+      md5: 859a738347d4838c15312d20905ce57b
+      size: 26732
+  Ferritin less than 15 (all timepoints) classifier (multilevel, no RET):
+    cmd: python -m irondeficiency.scripts.ml_train_classifier --type decrypted --models
+      xgboost --features standard_FBC_alltimepoints HD-FBC_noGaussian_noRET_noIP HD-FBC_noGaussian_noRET
+      HD_FBC_noRET --n_splits=5 --experiment_name=ferrlessthan15_alltimepoints_multilevel_noRET
+      --use_agesex --use_analyser_ID 
+      --train_path="/path/to/outputs/data/train_test_splits/INTERVAL_decrypted_train_HD_FBC_alltimepoints_ferritin_15_pgs_False.crypt"
+      --val_path="/path/to/outputs/data/train_test_splits/INTERVAL_decrypted_val_HD_FBC_alltimepoints_ferritin_15_pgs_False.crypt"
+      --test_path="/path/to/outputs/data/train_test_splits/INTERVAL_decrypted_test_HD_FBC_alltimepoints_ferritin_15_pgs_False.crypt"
+    deps:
+    - path: 
+        /path/to/outputs/data/train_test_splits/
+      hash: md5
+      md5: 760fb6f27274d7cae3cec867e5868ad5.dir
+      size: 29931738468
+      nfiles: 306
+    - path: irondeficiency/_feature_lists_decrypted.py
+      hash: md5
+      md5: e735efb1f013eab920fadc8f2f336303
+      size: 60994
+    - path: irondeficiency/_feature_lists_export.py
+      hash: md5
+      md5: 4171cb630ce7c176df94b5ef5c8cb7ad
+      size: 6685
+    - path: irondeficiency/feature_loader.py
+      hash: md5
+      md5: c6b4b6a3604006e8e2147542917a54fb
+      size: 9961
+    - path: irondeficiency/ml_model_evaluation.py
+      hash: md5
+      md5: bef5168d34d41f87159f909622dec4ed
+      size: 29971
+    - path: irondeficiency/ml_model_trainer.py
+      hash: md5
+      md5: 3c3c3e3abce901426b5c75f52b0c407f
+      size: 3646
+    - path: irondeficiency/ml_utils.py
+      hash: md5
+      md5: ff80919ecc1e26f646dca9e2cda05aa9
+      size: 8324
+    - path: irondeficiency/scripts/ml_train_classifier.py
+      hash: md5
+      md5: 859a738347d4838c15312d20905ce57b
+      size: 26732
+  Ferritin less than 15 (all timepoints) classifier (multilevel, no PLT-F):
+    cmd: python -m irondeficiency.scripts.ml_train_classifier --type decrypted --models
+      xgboost --features standard_FBC_alltimepoints HD-FBC_noGaussian_noPLTF_noIP
+      HD-FBC_noGaussian_noPLTF HD_FBC_noPLTF --n_splits=5 --experiment_name=ferrlessthan15_alltimepoints_multilevel_noPLTF
+      --use_agesex --use_analyser_ID 
+      --train_path="/path/to/outputs/data/train_test_splits/INTERVAL_decrypted_train_HD_FBC_alltimepoints_ferritin_15_pgs_False.crypt"
+      --val_path="/path/to/outputs/data/train_test_splits/INTERVAL_decrypted_val_HD_FBC_alltimepoints_ferritin_15_pgs_False.crypt"
+      --test_path="/path/to/outputs/data/train_test_splits/INTERVAL_decrypted_test_HD_FBC_alltimepoints_ferritin_15_pgs_False.crypt"
+    deps:
+    - path: 
+        /path/to/outputs/data/train_test_splits/
+      hash: md5
+      md5: 760fb6f27274d7cae3cec867e5868ad5.dir
+      size: 29931738468
+      nfiles: 306
+    - path: irondeficiency/_feature_lists_decrypted.py
+      hash: md5
+      md5: e735efb1f013eab920fadc8f2f336303
+      size: 60994
+    - path: irondeficiency/_feature_lists_export.py
+      hash: md5
+      md5: 4171cb630ce7c176df94b5ef5c8cb7ad
+      size: 6685
+    - path: irondeficiency/feature_loader.py
+      hash: md5
+      md5: c6b4b6a3604006e8e2147542917a54fb
+      size: 9961
+    - path: irondeficiency/ml_model_evaluation.py
+      hash: md5
+      md5: bef5168d34d41f87159f909622dec4ed
+      size: 29971
+    - path: irondeficiency/ml_model_trainer.py
+      hash: md5
+      md5: 3c3c3e3abce901426b5c75f52b0c407f
+      size: 3646
+    - path: irondeficiency/ml_utils.py
+      hash: md5
+      md5: ff80919ecc1e26f646dca9e2cda05aa9
+      size: 8324
+    - path: irondeficiency/scripts/ml_train_classifier.py
+      hash: md5
+      md5: 859a738347d4838c15312d20905ce57b
+      size: 26732
+  Decrypted - remove unreliable samples and DON'T GAM-adjust:
+    cmd: python -m irondeficiency.scripts.clinical_clean_INTERVAL --type=decrypted
+      --skip_adjustment
+    deps:
+    - path: 
+        /path/to/outputs/data/INTERVAL_queried_decrypted.crypt
+      hash: md5
+      md5: 2fe32f78e978e5aa9960b200a567ab59
+      size: 190977956
+    - path: irondeficiency/_feature_lists_decrypted.py
+      hash: md5
+      md5: e735efb1f013eab920fadc8f2f336303
+      size: 60994
+    - path: irondeficiency/gam_functions.py
+      hash: md5
+      md5: 654cab47ea589111e5d7501b0c42a4b7
+      size: 3031
+    - path: irondeficiency/scripts/clinical_clean_INTERVAL.py
+      hash: md5
+      md5: a6af8606d9789600323fe2e8e8960b00
+      size: 18835
+    - path: irondeficiency/utils.py
+      hash: md5
+      md5: c0c77363b3900369a76f5f148ae7846e
+      size: 12184
+    params:
+      params.yaml:
+        out_dir: /path/to/outputs
+        outlier_MAD_threshold: 8.0
+    outs:
+    - path: 
+        /path/to/outputs/data/INTERVAL_clean_noadjust_decrypted.crypt
+      hash: md5
+      md5: f9e1516fd9979b229cc08be46d445177
+      size: 169118412
+  Decrypted - Add derived columns to INTERVAL data (unadjusted):
+    cmd: python -m irondeficiency.scripts.preprocess_rich_INTERVAL --type=decrypted
+      --skip_adjustment
+    deps:
+    - path: 
+        /path/to/outputs/data/INTERVAL_clean_noadjust_decrypted.crypt
+      hash: md5
+      md5: f9e1516fd9979b229cc08be46d445177
+      size: 169118412
+    - path: irondeficiency/_feature_lists_decrypted.py
+      hash: md5
+      md5: e735efb1f013eab920fadc8f2f336303
+      size: 60994
+    - path: irondeficiency/scripts/preprocess_rich_INTERVAL.py
+      hash: md5
+      md5: 9e0ff6daa50667a776274034c5833edc
+      size: 24171
+    - path: irondeficiency/utils.py
+      hash: md5
+      md5: c0c77363b3900369a76f5f148ae7846e
+      size: 12184
+    params:
+      params.yaml:
+        out_dir: /path/to/outputs
+    outs:
+    - path: 
+        /path/to/outputs/data/INTERVAL_preprocessed_noadjust_decrypted.crypt
+      hash: md5
+      md5: a103c16308ebbae5e46ebfcb0fcd4150
+      size: 212177124
+  Decrypted - Make long dataframe with all timepoints from INTERVAL data (unadjusted):
+    cmd: python -m irondeficiency.scripts.make_decrypted_long --type=decrypted --skip_adjustment
+    deps:
+    - path: 
+        /path/to/outputs/data/INTERVAL_preprocessed_noadjust_decrypted.crypt
+      hash: md5
+      md5: a103c16308ebbae5e46ebfcb0fcd4150
+      size: 212177124
+    - path: irondeficiency/_feature_lists_decrypted.py
+      hash: md5
+      md5: e735efb1f013eab920fadc8f2f336303
+      size: 60994
+    - path: irondeficiency/scripts/make_decrypted_long.py
+      hash: md5
+      md5: 902b8d94a48c6090af75a32254273fbd
+      size: 4965
+    - path: irondeficiency/scripts/preprocess_rich_INTERVAL.py
+      hash: md5
+      md5: 9e0ff6daa50667a776274034c5833edc
+      size: 24171
+    params:
+      params.yaml:
+        out_dir: /path/to/outputs
+    outs:
+    - path: 
+        /path/to/outputs/data/INTERVAL_preprocessed_noadjust_decrypted_long.crypt
+      hash: md5
+      md5: 72c0f3ed8b0eeae8260affad0c995b46
+      size: 213931596
+  Ferritin less than 15 (24 months) with XGBoost classifiers:
+    cmd: python -m irondeficiency.scripts.ml_train_classifier --type decrypted --models
+      xgboost --features standard_FBC_24m standard_FBC_bl_24m HD_FBC_24m HD_FBC_bl_24m
+      --n_splits=5 --experiment_name=ferrlessthan15_24m --use_agesex 
+      --train_path="/path/to/outputs/data/train_test_splits/INTERVAL_decrypted_train_HD_FBC_bl_24m_ferritin_15_pgs_False.crypt"
+      --val_path="/path/to/outputs/data/train_test_splits/INTERVAL_decrypted_val_HD_FBC_bl_24m_ferritin_15_pgs_False.crypt"
+      --test_path="/path/to/outputs/data/train_test_splits/INTERVAL_decrypted_test_HD_FBC_bl_24m_ferritin_15_pgs_False.crypt"
+      --shap_explanations
+    deps:
+    - path: 
+        /path/to/outputs/data/train_test_splits/
+      hash: md5
+      md5: 760fb6f27274d7cae3cec867e5868ad5.dir
+      size: 29931738468
+      nfiles: 306
+    - path: irondeficiency/_feature_lists_decrypted.py
+      hash: md5
+      md5: e735efb1f013eab920fadc8f2f336303
+      size: 60994
+    - path: irondeficiency/_feature_lists_export.py
+      hash: md5
+      md5: 4171cb630ce7c176df94b5ef5c8cb7ad
+      size: 6685
+    - path: irondeficiency/feature_loader.py
+      hash: md5
+      md5: c6b4b6a3604006e8e2147542917a54fb
+      size: 9961
+    - path: irondeficiency/ml_model_evaluation.py
+      hash: md5
+      md5: bef5168d34d41f87159f909622dec4ed
+      size: 29971
+    - path: irondeficiency/ml_model_trainer.py
+      hash: md5
+      md5: 3c3c3e3abce901426b5c75f52b0c407f
+      size: 3646
+    - path: irondeficiency/ml_utils.py
+      hash: md5
+      md5: ff80919ecc1e26f646dca9e2cda05aa9
+      size: 8324
+    - path: irondeficiency/scripts/ml_train_classifier.py
+      hash: md5
+      md5: 859a738347d4838c15312d20905ce57b
+      size: 26732
+  Ferritin less than 15 (baseline) standard FBC PGS comparison:
+    cmd: python -m irondeficiency.scripts.ml_train_classifier --type decrypted --models
+      xgboost --features standard_FBC_bl HGB_bl --n_splits=5 --experiment_name=ferrlessthan15_baseline_standardFBC_nopgs
+      --use_agesex --use_heightweight 
+      --train_path="/path/to/outputs/data/train_test_splits/INTERVAL_decrypted_train_standard_FBC_bl_ferritin_15_pgs_True.crypt"
+      --val_path="/path/to/outputs/data/train_test_splits/INTERVAL_decrypted_val_standard_FBC_bl_ferritin_15_pgs_True.crypt"
+      --test_path="/path/to/outputs/data/train_test_splits/INTERVAL_decrypted_test_standard_FBC_bl_ferritin_15_pgs_True.crypt"
+    deps:
+    - path: 
+        /path/to/outputs/data/train_test_splits/
+      hash: md5
+      md5: 760fb6f27274d7cae3cec867e5868ad5.dir
+      size: 29931738468
+      nfiles: 306
+    - path: irondeficiency/_feature_lists_decrypted.py
+      hash: md5
+      md5: e735efb1f013eab920fadc8f2f336303
+      size: 60994
+    - path: irondeficiency/_feature_lists_export.py
+      hash: md5
+      md5: 4171cb630ce7c176df94b5ef5c8cb7ad
+      size: 6685
+    - path: irondeficiency/feature_loader.py
+      hash: md5
+      md5: c6b4b6a3604006e8e2147542917a54fb
+      size: 9961
+    - path: irondeficiency/ml_model_evaluation.py
+      hash: md5
+      md5: bef5168d34d41f87159f909622dec4ed
+      size: 29971
+    - path: irondeficiency/ml_model_trainer.py
+      hash: md5
+      md5: 3c3c3e3abce901426b5c75f52b0c407f
+      size: 3646
+    - path: irondeficiency/ml_utils.py
+      hash: md5
+      md5: ff80919ecc1e26f646dca9e2cda05aa9
+      size: 8324
+    - path: irondeficiency/scripts/ml_train_classifier.py
+      hash: md5
+      md5: 859a738347d4838c15312d20905ce57b
+      size: 26732
+  Ferritin less than 15 (baseline) with XGBoost classifiers and PGS:
+    cmd: python -m irondeficiency.scripts.ml_train_classifier --type decrypted --models
+      xgboost --features standard_FBC_bl HGB_bl --n_splits=5 --experiment_name=ferrlessthan15_baseline_standardFBC_pgs
+      --use_agesex --use_pgs --use_heightweight 
+      --train_path="/path/to/outputs/data/train_test_splits/INTERVAL_decrypted_train_standard_FBC_bl_ferritin_15_pgs_True.crypt"
+      --val_path="/path/to/outputs/data/train_test_splits/INTERVAL_decrypted_val_standard_FBC_bl_ferritin_15_pgs_True.crypt"
+      --test_path="/path/to/outputs/data/train_test_splits/INTERVAL_decrypted_test_standard_FBC_bl_ferritin_15_pgs_True.crypt"
+      --shap_explanations
+    deps:
+    - path: 
+        /path/to/outputs/data/train_test_splits/
+      hash: md5
+      md5: 760fb6f27274d7cae3cec867e5868ad5.dir
+      size: 29931738468
+      nfiles: 306
+    - path: irondeficiency/_feature_lists_decrypted.py
+      hash: md5
+      md5: e735efb1f013eab920fadc8f2f336303
+      size: 60994
+    - path: irondeficiency/_feature_lists_export.py
+      hash: md5
+      md5: 4171cb630ce7c176df94b5ef5c8cb7ad
+      size: 6685
+    - path: irondeficiency/feature_loader.py
+      hash: md5
+      md5: c6b4b6a3604006e8e2147542917a54fb
+      size: 9961
+    - path: irondeficiency/ml_model_evaluation.py
+      hash: md5
+      md5: bef5168d34d41f87159f909622dec4ed
+      size: 29971
+    - path: irondeficiency/ml_model_trainer.py
+      hash: md5
+      md5: 3c3c3e3abce901426b5c75f52b0c407f
+      size: 3646
+    - path: irondeficiency/ml_utils.py
+      hash: md5
+      md5: ff80919ecc1e26f646dca9e2cda05aa9
+      size: 8324
+    - path: irondeficiency/scripts/ml_train_classifier.py
+      hash: md5
+      md5: 859a738347d4838c15312d20905ce57b
+      size: 26732
+  Ferritin less than 15 (baseline) with Random Forest classifiers without FBC:
+    cmd: python -m irondeficiency.scripts.ml_train_classifier --type decrypted --models
+      random_forest --features non_blood --n_splits=5 --experiment_name=ferrlessthan15_baseline_nonblood_pgs
+      --use_agesex --use_heightweight --use_pgs 
+      --train_path="/path/to/outputs/data/train_test_splits/INTERVAL_decrypted_train_standard_FBC_bl_ferritin_15_pgs_True.crypt"
+      --val_path="/path/to/outputs/data/train_test_splits/INTERVAL_decrypted_val_standard_FBC_bl_ferritin_15_pgs_True.crypt"
+      --test_path="/path/to/outputs/data/train_test_splits/INTERVAL_decrypted_test_standard_FBC_bl_ferritin_15_pgs_True.crypt"
+      --shap_explanations
+    deps:
+    - path: 
+        /path/to/outputs/data/train_test_splits/
+      hash: md5
+      md5: a443a3243141bff2d4dec8f2e053566f.dir
+      size: 20107040692
+      nfiles: 198
+    - path: irondeficiency/_feature_lists_decrypted.py
+      hash: md5
+      md5: e3c5f22e913fb00c7736ce4e1bafc103
+      size: 60443
+    - path: irondeficiency/_feature_lists_export.py
+      hash: md5
+      md5: 4171cb630ce7c176df94b5ef5c8cb7ad
+      size: 6685
+    - path: irondeficiency/feature_loader.py
+      hash: md5
+      md5: 939128c517915fc0a52bc43ba0f0bcd7
+      size: 8924
+    - path: irondeficiency/ml_model_evaluation.py
+      hash: md5
+      md5: ad7600641439a05ae67d1f05c23a39f4
+      size: 29011
+    - path: irondeficiency/ml_model_trainer.py
+      hash: md5
+      md5: 62f942a6d8ae7fe545f0714f60b7294d
+      size: 3593
+    - path: irondeficiency/ml_utils.py
+      hash: md5
+      md5: 1050f60f8c82055bfdaef8a0c3de6dde
+      size: 8207
+    - path: irondeficiency/scripts/ml_train_classifier.py
+      hash: md5
+      md5: 2e5c9ecfeef1e1f8e1e279080381ebf0
+      size: 42319
+  Ferritin less than 15 (baseline) with Random Forest classifiers without FBC and without PGS:
+    cmd: python -m irondeficiency.scripts.ml_train_classifier --type decrypted --models
+      random_forest --features non_blood --n_splits=5 --experiment_name=ferrlessthan15_baseline_nonblood_nopgs
+      --use_agesex --use_heightweight 
+      --train_path="/path/to/outputs/data/train_test_splits/INTERVAL_decrypted_train_standard_FBC_bl_ferritin_15_pgs_True.crypt"
+      --val_path="/path/to/outputs/data/train_test_splits/INTERVAL_decrypted_val_standard_FBC_bl_ferritin_15_pgs_True.crypt"
+      --test_path="/path/to/outputs/data/train_test_splits/INTERVAL_decrypted_test_standard_FBC_bl_ferritin_15_pgs_True.crypt"
+      --shap_explanations
+    deps:
+    - path: 
+        /path/to/outputs/data/train_test_splits/
+      hash: md5
+      md5: a443a3243141bff2d4dec8f2e053566f.dir
+      size: 20107040692
+      nfiles: 198
+    - path: irondeficiency/_feature_lists_decrypted.py
+      hash: md5
+      md5: e3c5f22e913fb00c7736ce4e1bafc103
+      size: 60443
+    - path: irondeficiency/_feature_lists_export.py
+      hash: md5
+      md5: 4171cb630ce7c176df94b5ef5c8cb7ad
+      size: 6685
+    - path: irondeficiency/feature_loader.py
+      hash: md5
+      md5: 939128c517915fc0a52bc43ba0f0bcd7
+      size: 8924
+    - path: irondeficiency/ml_model_evaluation.py
+      hash: md5
+      md5: ad7600641439a05ae67d1f05c23a39f4
+      size: 29011
+    - path: irondeficiency/ml_model_trainer.py
+      hash: md5
+      md5: 62f942a6d8ae7fe545f0714f60b7294d
+      size: 3593
+    - path: irondeficiency/ml_utils.py
+      hash: md5
+      md5: 1050f60f8c82055bfdaef8a0c3de6dde
+      size: 8207
+    - path: irondeficiency/scripts/ml_train_classifier.py
+      hash: md5
+      md5: 2e5c9ecfeef1e1f8e1e279080381ebf0
+      size: 42319
+  Ferritin less than 15 (baseline) with XGBoost classifiers without FBC:
+    cmd: python -m irondeficiency.scripts.ml_train_classifier --type decrypted --models
+      xgboost --features non_blood --n_splits=5 --experiment_name=ferrlessthan15_baseline_nonblood_pgs
+      --use_agesex --use_heightweight --use_pgs 
+      --train_path="/path/to/outputs/data/train_test_splits/INTERVAL_decrypted_train_standard_FBC_bl_ferritin_15_pgs_True.crypt"
+      --val_path="/path/to/outputs/data/train_test_splits/INTERVAL_decrypted_val_standard_FBC_bl_ferritin_15_pgs_True.crypt"
+      --test_path="/path/to/outputs/data/train_test_splits/INTERVAL_decrypted_test_standard_FBC_bl_ferritin_15_pgs_True.crypt"
+      --shap_explanations
+    deps:
+    - path: 
+        /path/to/outputs/data/train_test_splits/
+      hash: md5
+      md5: 760fb6f27274d7cae3cec867e5868ad5.dir
+      size: 29931738468
+      nfiles: 306
+    - path: irondeficiency/_feature_lists_decrypted.py
+      hash: md5
+      md5: e735efb1f013eab920fadc8f2f336303
+      size: 60994
+    - path: irondeficiency/_feature_lists_export.py
+      hash: md5
+      md5: 4171cb630ce7c176df94b5ef5c8cb7ad
+      size: 6685
+    - path: irondeficiency/feature_loader.py
+      hash: md5
+      md5: c6b4b6a3604006e8e2147542917a54fb
+      size: 9961
+    - path: irondeficiency/ml_model_evaluation.py
+      hash: md5
+      md5: bef5168d34d41f87159f909622dec4ed
+      size: 29971
+    - path: irondeficiency/ml_model_trainer.py
+      hash: md5
+      md5: 3c3c3e3abce901426b5c75f52b0c407f
+      size: 3646
+    - path: irondeficiency/ml_utils.py
+      hash: md5
+      md5: ff80919ecc1e26f646dca9e2cda05aa9
+      size: 8324
+    - path: irondeficiency/scripts/ml_train_classifier.py
+      hash: md5
+      md5: 859a738347d4838c15312d20905ce57b
+      size: 26732
+  Ferritin less than 15 (baseline) with XGBoost classifiers without FBC and without PGS:
+    cmd: python -m irondeficiency.scripts.ml_train_classifier --type decrypted --models
+      xgboost --features non_blood --n_splits=5 --experiment_name=ferrlessthan15_baseline_nonblood_nopgs
+      --use_agesex --use_heightweight 
+      --train_path="/path/to/outputs/data/train_test_splits/INTERVAL_decrypted_train_standard_FBC_bl_ferritin_15_pgs_True.crypt"
+      --val_path="/path/to/outputs/data/train_test_splits/INTERVAL_decrypted_val_standard_FBC_bl_ferritin_15_pgs_True.crypt"
+      --test_path="/path/to/outputs/data/train_test_splits/INTERVAL_decrypted_test_standard_FBC_bl_ferritin_15_pgs_True.crypt"
+      --shap_explanations
+    deps:
+    - path: 
+        /path/to/outputs/data/train_test_splits/
+      hash: md5
+      md5: 760fb6f27274d7cae3cec867e5868ad5.dir
+      size: 29931738468
+      nfiles: 306
+    - path: irondeficiency/_feature_lists_decrypted.py
+      hash: md5
+      md5: e735efb1f013eab920fadc8f2f336303
+      size: 60994
+    - path: irondeficiency/_feature_lists_export.py
+      hash: md5
+      md5: 4171cb630ce7c176df94b5ef5c8cb7ad
+      size: 6685
+    - path: irondeficiency/feature_loader.py
+      hash: md5
+      md5: c6b4b6a3604006e8e2147542917a54fb
+      size: 9961
+    - path: irondeficiency/ml_model_evaluation.py
+      hash: md5
+      md5: bef5168d34d41f87159f909622dec4ed
+      size: 29971
+    - path: irondeficiency/ml_model_trainer.py
+      hash: md5
+      md5: 3c3c3e3abce901426b5c75f52b0c407f
+      size: 3646
+    - path: irondeficiency/ml_utils.py
+      hash: md5
+      md5: ff80919ecc1e26f646dca9e2cda05aa9
+      size: 8324
+    - path: irondeficiency/scripts/ml_train_classifier.py
+      hash: md5
+      md5: 859a738347d4838c15312d20905ce57b
+      size: 26732
+  Ferritin less than 15 (all timepoints) classifier using current screening and PGS:
+    cmd: python -m irondeficiency.scripts.ml_train_classifier --type decrypted --models
+      xgboost --features current_screening_alltimepoints --n_splits=5 --experiment_name=ferrlessthan15_alltimepoints_current_screening_pgs
+      --use_agesex --use_pgs 
+      --train_path="/path/to/outputs/data/train_test_splits/INTERVAL_decrypted_train_current_screening_alltimepoints_ferritin_15_pgs_True.crypt"
+      --val_path="/path/to/outputs/data/train_test_splits/INTERVAL_decrypted_val_current_screening_alltimepoints_ferritin_15_pgs_True.crypt"
+      --test_path="/path/to/outputs/data/train_test_splits/INTERVAL_decrypted_test_current_screening_alltimepoints_ferritin_15_pgs_True.crypt"
+      --shap_explanations
+    deps:
+    - path: 
+        /path/to/outputs/data/train_test_splits/
+      hash: md5
+      md5: 760fb6f27274d7cae3cec867e5868ad5.dir
+      size: 29931738468
+      nfiles: 306
+    - path: irondeficiency/_feature_lists_decrypted.py
+      hash: md5
+      md5: e735efb1f013eab920fadc8f2f336303
+      size: 60994
+    - path: irondeficiency/_feature_lists_export.py
+      hash: md5
+      md5: 4171cb630ce7c176df94b5ef5c8cb7ad
+      size: 6685
+    - path: irondeficiency/feature_loader.py
+      hash: md5
+      md5: c6b4b6a3604006e8e2147542917a54fb
+      size: 9961
+    - path: irondeficiency/ml_model_evaluation.py
+      hash: md5
+      md5: bef5168d34d41f87159f909622dec4ed
+      size: 29971
+    - path: irondeficiency/ml_model_trainer.py
+      hash: md5
+      md5: 3c3c3e3abce901426b5c75f52b0c407f
+      size: 3646
+    - path: irondeficiency/ml_utils.py
+      hash: md5
+      md5: ff80919ecc1e26f646dca9e2cda05aa9
+      size: 8324
+    - path: irondeficiency/scripts/ml_train_classifier.py
+      hash: md5
+      md5: 859a738347d4838c15312d20905ce57b
+      size: 26732
+  Generate ML results historic (male, not NAID):
+    cmd: python -m irondeficiency.scripts.ML_results_panel_bl24m --sex="M"
+    deps:
+    - path: irondeficiency/scripts/ML_results_panel_bl24m.py
+      hash: md5
+      md5: 8456e2aeeba2bcdc216a48f230aa60b2
+      size: 110216
+    - path: outs/model_predictions/ferrlessthan15_24m_predictions_xgboost_HD_FBC_24m.csv
+      hash: md5
+      md5: 55e06e1b10aa954fa76dec33b7be0237
+      size: 106389884
+    - path: outs/model_predictions/ferrlessthan15_24m_predictions_xgboost_HD_FBC_bl_24m.csv
+      hash: md5
+      md5: 52a40da9fddd0219fddd7ca8d4f084d5
+      size: 106389904
+    - path: 
+        outs/model_predictions/ferrlessthan15_24m_predictions_xgboost_standard_FBC_24m.csv
+      hash: md5
+      md5: 589f82664be684a13989b9d9dfef2be6
+      size: 106389367
+    - path: 
+        outs/model_predictions/ferrlessthan15_24m_predictions_xgboost_standard_FBC_bl_24m.csv
+      hash: md5
+      md5: 2bcf66ed221dad6cf3bc1fa8eb89def2
+      size: 106389288
+    params:
+      params.yaml:
+        out_dir: /path/to/outputs
+  Generate ML results historic (female, not NAID):
+    cmd: python -m irondeficiency.scripts.ML_results_panel_bl24m --sex="F"
+    deps:
+    - path: irondeficiency/scripts/ML_results_panel_bl24m.py
+      hash: md5
+      md5: 8456e2aeeba2bcdc216a48f230aa60b2
+      size: 110216
+    - path: outs/model_predictions/ferrlessthan15_24m_predictions_xgboost_HD_FBC_24m.csv
+      hash: md5
+      md5: 55e06e1b10aa954fa76dec33b7be0237
+      size: 106389884
+    - path: outs/model_predictions/ferrlessthan15_24m_predictions_xgboost_HD_FBC_bl_24m.csv
+      hash: md5
+      md5: 52a40da9fddd0219fddd7ca8d4f084d5
+      size: 106389904
+    - path: 
+        outs/model_predictions/ferrlessthan15_24m_predictions_xgboost_standard_FBC_24m.csv
+      hash: md5
+      md5: 589f82664be684a13989b9d9dfef2be6
+      size: 106389367
+    - path: 
+        outs/model_predictions/ferrlessthan15_24m_predictions_xgboost_standard_FBC_bl_24m.csv
+      hash: md5
+      md5: 2bcf66ed221dad6cf3bc1fa8eb89def2
+      size: 106389288
+    params:
+      params.yaml:
+        out_dir: /path/to/outputs
+  Generate ML results historic (male, NAID):
+    cmd: python -m irondeficiency.scripts.ML_results_panel_bl24m --sex="M" --naid
+    deps:
+    - path: irondeficiency/scripts/ML_results_panel_bl24m.py
+      hash: md5
+      md5: 8456e2aeeba2bcdc216a48f230aa60b2
+      size: 110216
+    - path: outs/model_predictions/ferrlessthan15_24m_predictions_xgboost_HD_FBC_24m.csv
+      hash: md5
+      md5: 55e06e1b10aa954fa76dec33b7be0237
+      size: 106389884
+    - path: outs/model_predictions/ferrlessthan15_24m_predictions_xgboost_HD_FBC_bl_24m.csv
+      hash: md5
+      md5: 52a40da9fddd0219fddd7ca8d4f084d5
+      size: 106389904
+    - path: 
+        outs/model_predictions/ferrlessthan15_24m_predictions_xgboost_standard_FBC_24m.csv
+      hash: md5
+      md5: 589f82664be684a13989b9d9dfef2be6
+      size: 106389367
+    - path: 
+        outs/model_predictions/ferrlessthan15_24m_predictions_xgboost_standard_FBC_bl_24m.csv
+      hash: md5
+      md5: 2bcf66ed221dad6cf3bc1fa8eb89def2
+      size: 106389288
+    params:
+      params.yaml:
+        out_dir: /path/to/outputs
+  Generate ML results historic (female, NAID):
+    cmd: python -m irondeficiency.scripts.ML_results_panel_bl24m --sex="F" --naid
+    deps:
+    - path: irondeficiency/scripts/ML_results_panel_bl24m.py
+      hash: md5
+      md5: 8456e2aeeba2bcdc216a48f230aa60b2
+      size: 110216
+    - path: outs/model_predictions/ferrlessthan15_24m_predictions_xgboost_HD_FBC_24m.csv
+      hash: md5
+      md5: 55e06e1b10aa954fa76dec33b7be0237
+      size: 106389884
+    - path: outs/model_predictions/ferrlessthan15_24m_predictions_xgboost_HD_FBC_bl_24m.csv
+      hash: md5
+      md5: 52a40da9fddd0219fddd7ca8d4f084d5
+      size: 106389904
+    - path: 
+        outs/model_predictions/ferrlessthan15_24m_predictions_xgboost_standard_FBC_24m.csv
+      hash: md5
+      md5: 589f82664be684a13989b9d9dfef2be6
+      size: 106389367
+    - path: 
+        outs/model_predictions/ferrlessthan15_24m_predictions_xgboost_standard_FBC_bl_24m.csv
+      hash: md5
+      md5: 2bcf66ed221dad6cf3bc1fa8eb89def2
+      size: 106389288
+    params:
+      params.yaml:
+        out_dir: /path/to/outputs
+  Subgroup evaluation (not NAID):
+    cmd: python -m irondeficiency.scripts.subgroup_evaluation
+    deps:
+    - path: 
+        /path/to/outputs/data/INTERVAL_preprocessed_decrypted_long.crypt
+      hash: md5
+      md5: 6250684d7d10a291932fc76cd37724bc
+      size: 328840932
+    - path: 
+        /path/to/outputs/deltadahl_ferritin_results/250501_test_predictions.csv
+      hash: md5
+      md5: b61ff2e0a5b1e0d2ca97c55eba7a7493
+      size: 343408
+    - path: 
+        /path/to/outputs/deltadahl_ferritin_results/250501_val_predictions.csv
+      hash: md5
+      md5: f9b9f88f690b7856a66650f0b19b1cfe
+      size: 276769
+    - path: irondeficiency/metrics.py
+      hash: md5
+      md5: 390fcf356d9577286a082cae1ca8a5ce
+      size: 5819
+    - path: irondeficiency/ml_model_evaluation.py
+      hash: md5
+      md5: bef5168d34d41f87159f909622dec4ed
+      size: 29971
+    - path: irondeficiency/paper_style.py
+      hash: md5
+      md5: 8e5f9b7448e7c5c11c1c56c7dbe6b4f2
+      size: 7839
+    - path: irondeficiency/scripts/subgroup_evaluation.py
+      hash: md5
+      md5: 897e8784a9d04e71c30a8c7e61ffc94f
+      size: 26652
+    - path: 
+        outs/model_predictions/ferrlessthan15_alltimepoints_predictions_xgboost_HD_FBC_uncorr_alltimepoints.csv
+      hash: md5
+      md5: aa31b3ae2ea37aca46648b3172758b19
+      size: 98159541
+    - path: 
+        outs/model_predictions/ferrlessthan15_alltimepoints_predictions_xgboost_standard_FBC_alltimepoints.csv
+      hash: md5
+      md5: 1157be3618a863210caa8ef0d137cd90
+      size: 98158843
+    params:
+      params.yaml:
+        interval_export: /path/to/data/INTERVAL/INTERVALdata_14MAY2020.csv
+        out_dir: /path/to/outputs
+    outs:
+    - path: outs/csv_outs/results_final/fairness_metrics.csv
+      hash: md5
+      md5: a551d32f51053a68baffee3400b3bd85
+      size: 978
+    - path: outs/csv_outs/results_final/subgroup_metrics.csv
+      hash: md5
+      md5: 193f82fddd5321c8f2295f560f16c89f
+      size: 8940
+    - path: outs/figures/results_figures_final/fairness_heatmap.pdf
+      hash: md5
+      md5: dcfb90207deb2258adbf932effc4c65e
+      size: 15197
+    - path: outs/figures/results_figures_final/subgroup_age.pdf
+      hash: md5
+      md5: 5204f9777a819c4c36a346a4cdb387dd
+      size: 16080
+    - path: outs/figures/results_figures_final/subgroup_comorbidities.pdf
+      hash: md5
+      md5: b480978be6664d3178c9a8f83bf1d4d5
+      size: 14550
+    - path: outs/figures/results_figures_final/subgroup_crp.pdf
+      hash: md5
+      md5: c913a6c3f949175f222c7030cf60e06b
+      size: 15415
+    - path: outs/figures/results_figures_final/subgroup_sex_menopause.pdf
+      hash: md5
+      md5: 16cafdc93a66dfbd801dff08fb8ddec8
+      size: 16464
+  Subgroup evaluation (NAID):
+    cmd: python -m irondeficiency.scripts.subgroup_evaluation --naid
+    deps:
+    - path: 
+        /path/to/outputs/data/INTERVAL_preprocessed_decrypted_long.crypt
+      hash: md5
+      md5: 6250684d7d10a291932fc76cd37724bc
+      size: 328840932
+    - path: 
+        /path/to/outputs/deltadahl_ferritin_results/250501_test_predictions.csv
+      hash: md5
+      md5: b61ff2e0a5b1e0d2ca97c55eba7a7493
+      size: 343408
+    - path: 
+        /path/to/outputs/deltadahl_ferritin_results/250501_val_predictions.csv
+      hash: md5
+      md5: f9b9f88f690b7856a66650f0b19b1cfe
+      size: 276769
+    - path: irondeficiency/metrics.py
+      hash: md5
+      md5: 390fcf356d9577286a082cae1ca8a5ce
+      size: 5819
+    - path: irondeficiency/ml_model_evaluation.py
+      hash: md5
+      md5: bef5168d34d41f87159f909622dec4ed
+      size: 29971
+    - path: irondeficiency/paper_style.py
+      hash: md5
+      md5: 8e5f9b7448e7c5c11c1c56c7dbe6b4f2
+      size: 7839
+    - path: irondeficiency/scripts/subgroup_evaluation.py
+      hash: md5
+      md5: 897e8784a9d04e71c30a8c7e61ffc94f
+      size: 26652
+    - path: 
+        outs/model_predictions/ferrlessthan15_alltimepoints_predictions_xgboost_HD_FBC_uncorr_alltimepoints.csv
+      hash: md5
+      md5: aa31b3ae2ea37aca46648b3172758b19
+      size: 98159541
+    - path: 
+        outs/model_predictions/ferrlessthan15_alltimepoints_predictions_xgboost_standard_FBC_alltimepoints.csv
+      hash: md5
+      md5: 1157be3618a863210caa8ef0d137cd90
+      size: 98158843
+    params:
+      params.yaml:
+        interval_export: /path/to/data/INTERVAL/INTERVALdata_14MAY2020.csv
+        out_dir: /path/to/outputs
+    outs:
+    - path: outs/csv_outs/results_final_NAID/fairness_metrics.csv
+      hash: md5
+      md5: 0b305ee6b927d48e08220c9e74f56cec
+      size: 977
+    - path: outs/csv_outs/results_final_NAID/subgroup_metrics.csv
+      hash: md5
+      md5: 16efd0388d84ab05d33042672f2b1e08
+      size: 8968
+    - path: outs/figures/results_figures_final_NAID/fairness_heatmap.pdf
+      hash: md5
+      md5: eecba6831131419865658a64b9e2b170
+      size: 15202
+    - path: outs/figures/results_figures_final_NAID/subgroup_age.pdf
+      hash: md5
+      md5: 7c498869f4ae7d1e439d6e2e69258965
+      size: 16071
+    - path: outs/figures/results_figures_final_NAID/subgroup_comorbidities.pdf
+      hash: md5
+      md5: ef60d626879a04c077b872b068d7c8c3
+      size: 14676
+    - path: outs/figures/results_figures_final_NAID/subgroup_crp.pdf
+      hash: md5
+      md5: 03eb06d234982054813ddd87133b9329
+      size: 15526
+    - path: outs/figures/results_figures_final_NAID/subgroup_sex_menopause.pdf
+      hash: md5
+      md5: 20fc64b9e741971c62640e1ec597bd0d
+      size: 16620
+  Generate impedance embeddings:
+    cmd: python -m irondeficiency.scripts.generate_impedance_embeddings
+    deps:
+    - path: external_validation_package/impedance_autoencoder.py
+      hash: md5
+      md5: eada4f31224ca9123c180adfda8ca6f1
+      size: 3832
+    - path: irondeficiency/scripts/generate_impedance_embeddings.py
+      hash: md5
+      md5: 51112a8bc8780eb1bcd55b314a6a2249
+      size: 5490
+    params:
+      params.yaml:
+        interval_haas_folder: /path/to/data/INTERVAL/HAAS_processed
+        out_dir: /path/to/outputs
+    outs:
+    - path: 
+        /path/to/outputs/INTERVAL_raw_rbc_embeddings.csv
+      hash: md5
+      md5: cca060e692162f0122633b67da9ae940
+      size: 12554645
+  Generate ML results (male, not NAID, with RET-He):
+    cmd: python -m irondeficiency.scripts.ML_results_panel --sex="M"
+    deps:
+    - path: 
+        /path/to/outputs/deltadahl_ferritin_results/250501_test_predictions.csv
+      hash: md5
+      md5: b61ff2e0a5b1e0d2ca97c55eba7a7493
+      size: 343408
+    - path: irondeficiency/scripts/ML_results_panel.py
+      hash: md5
+      md5: 140311a1d4d031fb5c7b4b58c0c29bef
+      size: 111678
+    - path: 
+        outs/model_predictions/ferrlessthan15_alltimepoints_predictions_xgboost_HD_FBC_uncorr_alltimepoints.csv
+      hash: md5
+      md5: aa31b3ae2ea37aca46648b3172758b19
+      size: 98159541
+    - path: 
+        outs/model_predictions/ferrlessthan15_alltimepoints_predictions_xgboost_standard_FBC_alltimepoints.csv
+      hash: md5
+      md5: 1157be3618a863210caa8ef0d137cd90
+      size: 98158843
+    params:
+      params.yaml:
+        out_dir: /path/to/outputs
+  Generate ML results (male, not NAID, without RET-He):
+    cmd: python -m irondeficiency.scripts.ML_results_panel --sex="M" --without-rethe
+    deps:
+    - path: 
+        /path/to/outputs/deltadahl_ferritin_results/250501_test_predictions.csv
+      hash: md5
+      md5: b61ff2e0a5b1e0d2ca97c55eba7a7493
+      size: 343408
+    - path: irondeficiency/scripts/ML_results_panel.py
+      hash: md5
+      md5: 140311a1d4d031fb5c7b4b58c0c29bef
+      size: 111678
+    - path: 
+        outs/model_predictions/ferrlessthan15_alltimepoints_predictions_xgboost_HD_FBC_uncorr_alltimepoints.csv
+      hash: md5
+      md5: aa31b3ae2ea37aca46648b3172758b19
+      size: 98159541
+    - path: 
+        outs/model_predictions/ferrlessthan15_alltimepoints_predictions_xgboost_standard_FBC_alltimepoints.csv
+      hash: md5
+      md5: 1157be3618a863210caa8ef0d137cd90
+      size: 98158843
+    params:
+      params.yaml:
+        out_dir: /path/to/outputs
+  Generate ML results (female, not NAID, with RET-He):
+    cmd: python -m irondeficiency.scripts.ML_results_panel --sex="F"
+    deps:
+    - path: 
+        /path/to/outputs/deltadahl_ferritin_results/250501_test_predictions.csv
+      hash: md5
+      md5: b61ff2e0a5b1e0d2ca97c55eba7a7493
+      size: 343408
+    - path: irondeficiency/scripts/ML_results_panel.py
+      hash: md5
+      md5: 140311a1d4d031fb5c7b4b58c0c29bef
+      size: 111678
+    - path: 
+        outs/model_predictions/ferrlessthan15_alltimepoints_predictions_xgboost_HD_FBC_uncorr_alltimepoints.csv
+      hash: md5
+      md5: aa31b3ae2ea37aca46648b3172758b19
+      size: 98159541
+    - path: 
+        outs/model_predictions/ferrlessthan15_alltimepoints_predictions_xgboost_standard_FBC_alltimepoints.csv
+      hash: md5
+      md5: 1157be3618a863210caa8ef0d137cd90
+      size: 98158843
+    params:
+      params.yaml:
+        out_dir: /path/to/outputs
+  Generate ML results (female, not NAID, without RET-He):
+    cmd: python -m irondeficiency.scripts.ML_results_panel --sex="F" --without-rethe
+    deps:
+    - path: 
+        /path/to/outputs/deltadahl_ferritin_results/250501_test_predictions.csv
+      hash: md5
+      md5: b61ff2e0a5b1e0d2ca97c55eba7a7493
+      size: 343408
+    - path: irondeficiency/scripts/ML_results_panel.py
+      hash: md5
+      md5: 140311a1d4d031fb5c7b4b58c0c29bef
+      size: 111678
+    - path: 
+        outs/model_predictions/ferrlessthan15_alltimepoints_predictions_xgboost_HD_FBC_uncorr_alltimepoints.csv
+      hash: md5
+      md5: aa31b3ae2ea37aca46648b3172758b19
+      size: 98159541
+    - path: 
+        outs/model_predictions/ferrlessthan15_alltimepoints_predictions_xgboost_standard_FBC_alltimepoints.csv
+      hash: md5
+      md5: 1157be3618a863210caa8ef0d137cd90
+      size: 98158843
+    params:
+      params.yaml:
+        out_dir: /path/to/outputs
+  Generate ML results (male, NAID, with RET-He):
+    cmd: python -m irondeficiency.scripts.ML_results_panel --sex="M" --naid
+    deps:
+    - path: 
+        /path/to/outputs/deltadahl_ferritin_results/250501_test_predictions.csv
+      hash: md5
+      md5: b61ff2e0a5b1e0d2ca97c55eba7a7493
+      size: 343408
+    - path: irondeficiency/scripts/ML_results_panel.py
+      hash: md5
+      md5: 140311a1d4d031fb5c7b4b58c0c29bef
+      size: 111678
+    - path: 
+        outs/model_predictions/ferrlessthan15_alltimepoints_predictions_xgboost_HD_FBC_uncorr_alltimepoints.csv
+      hash: md5
+      md5: aa31b3ae2ea37aca46648b3172758b19
+      size: 98159541
+    - path: 
+        outs/model_predictions/ferrlessthan15_alltimepoints_predictions_xgboost_standard_FBC_alltimepoints.csv
+      hash: md5
+      md5: 1157be3618a863210caa8ef0d137cd90
+      size: 98158843
+    params:
+      params.yaml:
+        out_dir: /path/to/outputs
+  Generate ML results (male, NAID, without RET-He):
+    cmd: python -m irondeficiency.scripts.ML_results_panel --sex="M" --naid --without-rethe
+    deps:
+    - path: 
+        /path/to/outputs/deltadahl_ferritin_results/250501_test_predictions.csv
+      hash: md5
+      md5: b61ff2e0a5b1e0d2ca97c55eba7a7493
+      size: 343408
+    - path: irondeficiency/scripts/ML_results_panel.py
+      hash: md5
+      md5: 140311a1d4d031fb5c7b4b58c0c29bef
+      size: 111678
+    - path: 
+        outs/model_predictions/ferrlessthan15_alltimepoints_predictions_xgboost_HD_FBC_uncorr_alltimepoints.csv
+      hash: md5
+      md5: aa31b3ae2ea37aca46648b3172758b19
+      size: 98159541
+    - path: 
+        outs/model_predictions/ferrlessthan15_alltimepoints_predictions_xgboost_standard_FBC_alltimepoints.csv
+      hash: md5
+      md5: 1157be3618a863210caa8ef0d137cd90
+      size: 98158843
+    params:
+      params.yaml:
+        out_dir: /path/to/outputs
+  Generate ML results (female, NAID, with RET-He):
+    cmd: python -m irondeficiency.scripts.ML_results_panel --sex="F" --naid
+    deps:
+    - path: 
+        /path/to/outputs/deltadahl_ferritin_results/250501_test_predictions.csv
+      hash: md5
+      md5: b61ff2e0a5b1e0d2ca97c55eba7a7493
+      size: 343408
+    - path: irondeficiency/scripts/ML_results_panel.py
+      hash: md5
+      md5: 140311a1d4d031fb5c7b4b58c0c29bef
+      size: 111678
+    - path: 
+        outs/model_predictions/ferrlessthan15_alltimepoints_predictions_xgboost_HD_FBC_uncorr_alltimepoints.csv
+      hash: md5
+      md5: aa31b3ae2ea37aca46648b3172758b19
+      size: 98159541
+    - path: 
+        outs/model_predictions/ferrlessthan15_alltimepoints_predictions_xgboost_standard_FBC_alltimepoints.csv
+      hash: md5
+      md5: 1157be3618a863210caa8ef0d137cd90
+      size: 98158843
+    params:
+      params.yaml:
+        out_dir: /path/to/outputs
+  Generate ML results (female, NAID, without RET-He):
+    cmd: python -m irondeficiency.scripts.ML_results_panel --sex="F" --naid --without-rethe
+    deps:
+    - path: 
+        /path/to/outputs/deltadahl_ferritin_results/250501_test_predictions.csv
+      hash: md5
+      md5: b61ff2e0a5b1e0d2ca97c55eba7a7493
+      size: 343408
+    - path: irondeficiency/scripts/ML_results_panel.py
+      hash: md5
+      md5: 140311a1d4d031fb5c7b4b58c0c29bef
+      size: 111678
+    - path: 
+        outs/model_predictions/ferrlessthan15_alltimepoints_predictions_xgboost_HD_FBC_uncorr_alltimepoints.csv
+      hash: md5
+      md5: aa31b3ae2ea37aca46648b3172758b19
+      size: 98159541
+    - path: 
+        outs/model_predictions/ferrlessthan15_alltimepoints_predictions_xgboost_standard_FBC_alltimepoints.csv
+      hash: md5
+      md5: 1157be3618a863210caa8ef0d137cd90
+      size: 98158843
+    params:
+      params.yaml:
+        out_dir: /path/to/outputs
+  Generate ML results@male_notNAID_withRETHe:
+    cmd: python -m irondeficiency.scripts.ML_results_panel --sex=M
+    deps:
+    - path: 
+        /path/to/outputs/deltadahl_ferritin_results/250501_test_predictions.csv
+      hash: md5
+      md5: b61ff2e0a5b1e0d2ca97c55eba7a7493
+      size: 343408
+    - path: irondeficiency/scripts/ML_results_panel.py
+      hash: md5
+      md5: 418a912e19af4e0ca5665c316326d78c
+      size: 103976
+    - path: 
+        outs/model_predictions/ferrlessthan15_alltimepoints_predictions_xgboost_HD_FBC_uncorr_alltimepoints.csv
+      hash: md5
+      md5: c6de4140c891bcccc252444ecb60153e
+      size: 98159490
+    - path: 
+        outs/model_predictions/ferrlessthan15_alltimepoints_predictions_xgboost_standard_FBC_alltimepoints.csv
+      hash: md5
+      md5: 8e9acbefc9b2d147fc90b91c68f8cfa1
+      size: 98158808
+    params:
+      params.yaml:
+        out_dir: /path/to/outputs
+  Subgroup evaluation@not_naid:
+    cmd: 'python -m irondeficiency.scripts.subgroup_evaluation '
+    deps:
+    - path: 
+        /path/to/outputs/data/INTERVAL_preprocessed_decrypted_long.crypt
+      hash: md5
+      md5: 3c4ad5203377d6f2ca37d3c18239e434
+      size: 328679588
+    - path: 
+        /path/to/outputs/deltadahl_ferritin_results/250501_test_predictions.csv
+      hash: md5
+      md5: b61ff2e0a5b1e0d2ca97c55eba7a7493
+      size: 343408
+    - path: 
+        /path/to/outputs/deltadahl_ferritin_results/250501_val_predictions.csv
+      hash: md5
+      md5: f9b9f88f690b7856a66650f0b19b1cfe
+      size: 276769
+    - path: irondeficiency/metrics.py
+      hash: md5
+      md5: 390fcf356d9577286a082cae1ca8a5ce
+      size: 5819
+    - path: irondeficiency/ml_model_evaluation.py
+      hash: md5
+      md5: bef5168d34d41f87159f909622dec4ed
+      size: 29971
+    - path: irondeficiency/paper_style.py
+      hash: md5
+      md5: 3bd18278f5066c546bbd9a5bc8320492
+      size: 9780
+    - path: irondeficiency/scripts/subgroup_evaluation.py
+      hash: md5
+      md5: 0640d0ab5b2a420ec41f0d6a83b516b7
+      size: 26853
+    - path: 
+        outs/model_predictions/ferrlessthan15_alltimepoints_predictions_xgboost_HD_FBC_uncorr_alltimepoints.csv
+      hash: md5
+      md5: c6de4140c891bcccc252444ecb60153e
+      size: 98159490
+    - path: 
+        outs/model_predictions/ferrlessthan15_alltimepoints_predictions_xgboost_standard_FBC_alltimepoints.csv
+      hash: md5
+      md5: 8e9acbefc9b2d147fc90b91c68f8cfa1
+      size: 98158808
+    params:
+      params.yaml:
+        interval_export: /path/to/data/INTERVAL/INTERVALdata_14MAY2020.csv
+        out_dir: /path/to/outputs
+    outs:
+    - path: outs/csv_outs/results_final/fairness_metrics.csv
+      hash: md5
+      md5: 810a7333aea027e1f3464c23fb1030d2
+      size: 976
+    - path: outs/csv_outs/results_final/subgroup_metrics.csv
+      hash: md5
+      md5: 50d6db30274a75fb38613e299f993c10
+      size: 8911
+    - path: outs/figures/results_figures_final/fairness_heatmap.pdf
+      hash: md5
+      md5: 5d2f8c0c5bf58b5d9302c2b42677b178
+      size: 14970
+    - path: outs/figures/results_figures_final/subgroup_age.pdf
+      hash: md5
+      md5: d9a7317edf752f9fc88aff470f570819
+      size: 16072
+    - path: outs/figures/results_figures_final/subgroup_comorbidities.pdf
+      hash: md5
+      md5: c2462bc401add41319924dae86a1706f
+      size: 14548
+    - path: outs/figures/results_figures_final/subgroup_crp.pdf
+      hash: md5
+      md5: 477c2e83e9a185341b46cd808951ffe5
+      size: 15407
+    - path: outs/figures/results_figures_final/subgroup_sex_menopause.pdf
+      hash: md5
+      md5: 2f6fd594c67b00447fa0c2ce58f66bda
+      size: 16465
+  Generate ML results@male_notNAID_withoutRETHe:
+    cmd: python -m irondeficiency.scripts.ML_results_panel --sex=M --without-rethe
+    deps:
+    - path: 
+        /path/to/outputs/deltadahl_ferritin_results/250501_test_predictions.csv
+      hash: md5
+      md5: b61ff2e0a5b1e0d2ca97c55eba7a7493
+      size: 343408
+    - path: irondeficiency/scripts/ML_results_panel.py
+      hash: md5
+      md5: 418a912e19af4e0ca5665c316326d78c
+      size: 103976
+    - path: 
+        outs/model_predictions/ferrlessthan15_alltimepoints_predictions_xgboost_HD_FBC_uncorr_alltimepoints.csv
+      hash: md5
+      md5: c6de4140c891bcccc252444ecb60153e
+      size: 98159490
+    - path: 
+        outs/model_predictions/ferrlessthan15_alltimepoints_predictions_xgboost_standard_FBC_alltimepoints.csv
+      hash: md5
+      md5: 8e9acbefc9b2d147fc90b91c68f8cfa1
+      size: 98158808
+    params:
+      params.yaml:
+        out_dir: /path/to/outputs
+  Generate ML results@female_notNAID_withRETHe:
+    cmd: python -m irondeficiency.scripts.ML_results_panel --sex=F
+    deps:
+    - path: 
+        /path/to/outputs/deltadahl_ferritin_results/250501_test_predictions.csv
+      hash: md5
+      md5: b61ff2e0a5b1e0d2ca97c55eba7a7493
+      size: 343408
+    - path: irondeficiency/scripts/ML_results_panel.py
+      hash: md5
+      md5: 418a912e19af4e0ca5665c316326d78c
+      size: 103976
+    - path: 
+        outs/model_predictions/ferrlessthan15_alltimepoints_predictions_xgboost_HD_FBC_uncorr_alltimepoints.csv
+      hash: md5
+      md5: c6de4140c891bcccc252444ecb60153e
+      size: 98159490
+    - path: 
+        outs/model_predictions/ferrlessthan15_alltimepoints_predictions_xgboost_standard_FBC_alltimepoints.csv
+      hash: md5
+      md5: 8e9acbefc9b2d147fc90b91c68f8cfa1
+      size: 98158808
+    params:
+      params.yaml:
+        out_dir: /path/to/outputs
+  Generate ML results@female_notNAID_withoutRETHe:
+    cmd: python -m irondeficiency.scripts.ML_results_panel --sex=F --without-rethe
+    deps:
+    - path: 
+        /path/to/outputs/deltadahl_ferritin_results/250501_test_predictions.csv
+      hash: md5
+      md5: b61ff2e0a5b1e0d2ca97c55eba7a7493
+      size: 343408
+    - path: irondeficiency/scripts/ML_results_panel.py
+      hash: md5
+      md5: 418a912e19af4e0ca5665c316326d78c
+      size: 103976
+    - path: 
+        outs/model_predictions/ferrlessthan15_alltimepoints_predictions_xgboost_HD_FBC_uncorr_alltimepoints.csv
+      hash: md5
+      md5: c6de4140c891bcccc252444ecb60153e
+      size: 98159490
+    - path: 
+        outs/model_predictions/ferrlessthan15_alltimepoints_predictions_xgboost_standard_FBC_alltimepoints.csv
+      hash: md5
+      md5: 8e9acbefc9b2d147fc90b91c68f8cfa1
+      size: 98158808
+    params:
+      params.yaml:
+        out_dir: /path/to/outputs
+  Generate ML results@male_NAID_withRETHe:
+    cmd: python -m irondeficiency.scripts.ML_results_panel --sex=M --naid
+    deps:
+    - path: 
+        /path/to/outputs/deltadahl_ferritin_results/250501_test_predictions.csv
+      hash: md5
+      md5: b61ff2e0a5b1e0d2ca97c55eba7a7493
+      size: 343408
+    - path: irondeficiency/scripts/ML_results_panel.py
+      hash: md5
+      md5: 418a912e19af4e0ca5665c316326d78c
+      size: 103976
+    - path: 
+        outs/model_predictions/ferrlessthan15_alltimepoints_predictions_xgboost_HD_FBC_uncorr_alltimepoints.csv
+      hash: md5
+      md5: c6de4140c891bcccc252444ecb60153e
+      size: 98159490
+    - path: 
+        outs/model_predictions/ferrlessthan15_alltimepoints_predictions_xgboost_standard_FBC_alltimepoints.csv
+      hash: md5
+      md5: 8e9acbefc9b2d147fc90b91c68f8cfa1
+      size: 98158808
+    params:
+      params.yaml:
+        out_dir: /path/to/outputs
+  Generate ML results@male_NAID_withoutRETHe:
+    cmd: python -m irondeficiency.scripts.ML_results_panel --sex=M --naid --without-rethe
+    deps:
+    - path: 
+        /path/to/outputs/deltadahl_ferritin_results/250501_test_predictions.csv
+      hash: md5
+      md5: b61ff2e0a5b1e0d2ca97c55eba7a7493
+      size: 343408
+    - path: irondeficiency/scripts/ML_results_panel.py
+      hash: md5
+      md5: 418a912e19af4e0ca5665c316326d78c
+      size: 103976
+    - path: 
+        outs/model_predictions/ferrlessthan15_alltimepoints_predictions_xgboost_HD_FBC_uncorr_alltimepoints.csv
+      hash: md5
+      md5: c6de4140c891bcccc252444ecb60153e
+      size: 98159490
+    - path: 
+        outs/model_predictions/ferrlessthan15_alltimepoints_predictions_xgboost_standard_FBC_alltimepoints.csv
+      hash: md5
+      md5: 8e9acbefc9b2d147fc90b91c68f8cfa1
+      size: 98158808
+    params:
+      params.yaml:
+        out_dir: /path/to/outputs
+  Generate ML results@female_NAID_withRETHe:
+    cmd: python -m irondeficiency.scripts.ML_results_panel --sex=F --naid
+    deps:
+    - path: 
+        /path/to/outputs/deltadahl_ferritin_results/250501_test_predictions.csv
+      hash: md5
+      md5: b61ff2e0a5b1e0d2ca97c55eba7a7493
+      size: 343408
+    - path: irondeficiency/scripts/ML_results_panel.py
+      hash: md5
+      md5: 418a912e19af4e0ca5665c316326d78c
+      size: 103976
+    - path: 
+        outs/model_predictions/ferrlessthan15_alltimepoints_predictions_xgboost_HD_FBC_uncorr_alltimepoints.csv
+      hash: md5
+      md5: c6de4140c891bcccc252444ecb60153e
+      size: 98159490
+    - path: 
+        outs/model_predictions/ferrlessthan15_alltimepoints_predictions_xgboost_standard_FBC_alltimepoints.csv
+      hash: md5
+      md5: 8e9acbefc9b2d147fc90b91c68f8cfa1
+      size: 98158808
+    params:
+      params.yaml:
+        out_dir: /path/to/outputs
+  Generate ML results@female_NAID_withoutRETHe:
+    cmd: python -m irondeficiency.scripts.ML_results_panel --sex=F --naid --without-rethe
+    deps:
+    - path: 
+        /path/to/outputs/deltadahl_ferritin_results/250501_test_predictions.csv
+      hash: md5
+      md5: b61ff2e0a5b1e0d2ca97c55eba7a7493
+      size: 343408
+    - path: irondeficiency/scripts/ML_results_panel.py
+      hash: md5
+      md5: 418a912e19af4e0ca5665c316326d78c
+      size: 103976
+    - path: 
+        outs/model_predictions/ferrlessthan15_alltimepoints_predictions_xgboost_HD_FBC_uncorr_alltimepoints.csv
+      hash: md5
+      md5: c6de4140c891bcccc252444ecb60153e
+      size: 98159490
+    - path: 
+        outs/model_predictions/ferrlessthan15_alltimepoints_predictions_xgboost_standard_FBC_alltimepoints.csv
+      hash: md5
+      md5: 8e9acbefc9b2d147fc90b91c68f8cfa1
+      size: 98158808
+    params:
+      params.yaml:
+        out_dir: /path/to/outputs
+  Subgroup evaluation@naid:
+    cmd: python -m irondeficiency.scripts.subgroup_evaluation --naid
+    deps:
+    - path: 
+        /path/to/outputs/data/INTERVAL_preprocessed_decrypted_long.crypt
+      hash: md5
+      md5: 3c4ad5203377d6f2ca37d3c18239e434
+      size: 328679588
+    - path: 
+        /path/to/outputs/deltadahl_ferritin_results/250501_test_predictions.csv
+      hash: md5
+      md5: b61ff2e0a5b1e0d2ca97c55eba7a7493
+      size: 343408
+    - path: 
+        /path/to/outputs/deltadahl_ferritin_results/250501_val_predictions.csv
+      hash: md5
+      md5: f9b9f88f690b7856a66650f0b19b1cfe
+      size: 276769
+    - path: irondeficiency/metrics.py
+      hash: md5
+      md5: 390fcf356d9577286a082cae1ca8a5ce
+      size: 5819
+    - path: irondeficiency/ml_model_evaluation.py
+      hash: md5
+      md5: bef5168d34d41f87159f909622dec4ed
+      size: 29971
+    - path: irondeficiency/paper_style.py
+      hash: md5
+      md5: 3bd18278f5066c546bbd9a5bc8320492
+      size: 9780
+    - path: irondeficiency/scripts/subgroup_evaluation.py
+      hash: md5
+      md5: 0640d0ab5b2a420ec41f0d6a83b516b7
+      size: 26853
+    - path: 
+        outs/model_predictions/ferrlessthan15_alltimepoints_predictions_xgboost_HD_FBC_uncorr_alltimepoints.csv
+      hash: md5
+      md5: c6de4140c891bcccc252444ecb60153e
+      size: 98159490
+    - path: 
+        outs/model_predictions/ferrlessthan15_alltimepoints_predictions_xgboost_standard_FBC_alltimepoints.csv
+      hash: md5
+      md5: 8e9acbefc9b2d147fc90b91c68f8cfa1
+      size: 98158808
+    params:
+      params.yaml:
+        interval_export: /path/to/data/INTERVAL/INTERVALdata_14MAY2020.csv
+        out_dir: /path/to/outputs
+    outs:
+    - path: outs/csv_outs/results_final_NAID/fairness_metrics.csv
+      hash: md5
+      md5: d0b0182f0cc6ff6a5446b658c43cfea8
+      size: 974
+    - path: outs/csv_outs/results_final_NAID/subgroup_metrics.csv
+      hash: md5
+      md5: 2e82bc009b369201c332735bdd582e2b
+      size: 9000
+    - path: outs/figures/results_figures_final_NAID/fairness_heatmap.pdf
+      hash: md5
+      md5: f13d7c507587f6708b8931365a091889
+      size: 14994
+    - path: outs/figures/results_figures_final_NAID/subgroup_age.pdf
+      hash: md5
+      md5: 7f65d2940d9da73522761cc879838413
+      size: 16092
+    - path: outs/figures/results_figures_final_NAID/subgroup_comorbidities.pdf
+      hash: md5
+      md5: 5383904aee06b44b0a5a9341c75780b5
+      size: 14677
+    - path: outs/figures/results_figures_final_NAID/subgroup_crp.pdf
+      hash: md5
+      md5: f8f2172982410616812a46936802c00c
+      size: 15529
+    - path: outs/figures/results_figures_final_NAID/subgroup_sex_menopause.pdf
+      hash: md5
+      md5: 21354f168a6934551b89d0a86c3fd00e
+      size: 16625
+  External validation panel:
+    cmd: python -m irondeficiency.scripts.external_validation_panel
+    deps:
+    - path: external_validation_results/Barts/plot_data_export
+      hash: md5
+      md5: 682b0477944538e42d7e364513050526.dir
+      size: 8535559
+      nfiles: 14
+    - path: external_validation_results/UCLH/plot_data_export
+      hash: md5
+      md5: 63ac5b7365ea5c70fe57c2344cd4a54e.dir
+      size: 2411189
+      nfiles: 15
+    - path: external_validation_results/aggregate_inputs/sweep_learning_curve.csv
+      hash: md5
+      md5: 0ba74ffba978b990a7eff6fe063f2fc3
+      size: 4990
+    - path: external_validation_results/aggregate_inputs/sweep_zeroshot_reference.csv
+      hash: md5
+      md5: a8d147be271fc63af15c6704de0284cc
+      size: 168
+    - path: irondeficiency/external_validation
+      hash: md5
+      md5: 4eeb7487a3ff94b38d2d75cae0587694.dir
+      size: 52973
+      nfiles: 10
+    - path: irondeficiency/figures.py
+      hash: md5
+      md5: 1b1b757930d521c44f81046856232ebf
+      size: 2587
+    - path: irondeficiency/paper_style.py
+      hash: md5
+      md5: 3bd18278f5066c546bbd9a5bc8320492
+      size: 9780
+    - path: irondeficiency/scripts/external_validation_panel.py
+      hash: md5
+      md5: d3e379ac1ad12c57a2115cb372563901
+      size: 3681
+    outs:
+    - path: outs/csv_outs/external_validation/combined_metrics.csv
+      hash: md5
+      md5: 3069c92ee89f063efc0f2be063e90165
+      size: 3407
+    - path: outs/csv_outs/external_validation/operating_points.csv
+      hash: md5
+      md5: 82e60920ecc8a0ca3b1a8f90bcc28c0b
+      size: 2494
+    - path: outs/figures/external_validation/fig_decision_curve.pdf
+      hash: md5
+      md5: e930a23bada40b49b6c32afb3801f452
+      size: 25277
+    - path: outs/figures/external_validation/fig_learning_curve.pdf
+      hash: md5
+      md5: 166f955c5aa363ba023ac6b3fd8c7b35
+      size: 25382
+    - path: outs/figures/external_validation/fig_matched_sensitivity.pdf
+      hash: md5
+      md5: 9b26cb6db90311c17b8069001b4b2702
+      size: 18720
+    - path: outs/figures/external_validation/fig_pr.pdf
+      hash: md5
+      md5: ffdd6f0a85b29e36c7895a00bca13452
+      size: 87073
+    - path: outs/figures/external_validation/fig_roc.pdf
+      hash: md5
+      md5: c462a4e67a0b7be07937f75bbf10ed04
+      size: 58070
+  External validation fairness:
+    cmd: python -m irondeficiency.scripts.external_validation_fairness
+    deps:
+    - path: external_validation_results/Barts/ancestry_summary_export
+      hash: md5
+      md5: 0f15d8acc24b3173a604899d8dfba53f.dir
+      size: 4814
+      nfiles: 2
+    - path: external_validation_results/Barts/fairness_export
+      hash: md5
+      md5: c4346db662aecb4d2142b4ba0579aab6.dir
+      size: 8462
+      nfiles: 3
+    - path: external_validation_results/UCLH/ancestry_summary_export
+      hash: md5
+      md5: 533b5ceeca201ae4ae50eca090b3ab19.dir
+      size: 3815
+      nfiles: 2
+    - path: external_validation_results/UCLH/fairness_export
+      hash: md5
+      md5: 218f99d86a9317a43d4432b83c9dee33.dir
+      size: 8411
+      nfiles: 2
+    - path: irondeficiency/external_validation/ancestry_summary.py
+      hash: md5
+      md5: 06bf9397c33228931b4a55b227918fae
+      size: 8463
+    - path: irondeficiency/external_validation/fairness.py
+      hash: md5
+      md5: bedd62955b7f2a285b0d5abaa13f8782
+      size: 16615
+    - path: irondeficiency/external_validation/style.py
+      hash: md5
+      md5: 445be64cafc9d8527fb587a8257bbedd
+      size: 3610
+    - path: irondeficiency/figures.py
+      hash: md5
+      md5: 1b1b757930d521c44f81046856232ebf
+      size: 2587
+    - path: irondeficiency/paper_style.py
+      hash: md5
+      md5: 3bd18278f5066c546bbd9a5bc8320492
+      size: 9780
+    - path: irondeficiency/scripts/external_validation_fairness.py
+      hash: md5
+      md5: 3a24c89ba76a1c5a710021f8d03c41ef
+      size: 4179
+    outs:
+    - path: outs/csv_outs/external_validation_fairness/ancestry_summary.csv
+      hash: md5
+      md5: e83b6d4a8e99727b0c079ffc49e8a52b
+      size: 4854
+    - path: outs/csv_outs/external_validation_fairness/fairness_gaps.csv
+      hash: md5
+      md5: 263da9143df258295026fe8ea72a53f1
+      size: 1511
+    - path: outs/csv_outs/external_validation_fairness/subgroup_metrics.csv
+      hash: md5
+      md5: 043d841e4ef4bae12cd3bf4dd4b84e00
+      size: 7604
+    - path: outs/figures/external_validation_fairness/fig_fairness_heatmap.pdf
+      hash: md5
+      md5: 27863b24bdfdc5038136ed1d5a6ec4e0
+      size: 13949
+    - path: outs/figures/external_validation_fairness/fig_legend.pdf
+      hash: md5
+      md5: c797f4a88d308fa0822ebc2ef1558590
+      size: 10498
+    - path: outs/figures/external_validation_fairness/fig_subgroup_Barts_age.pdf
+      hash: md5
+      md5: 70500f10765328af591edc012ef9e64b
+      size: 18922
+    - path: outs/figures/external_validation_fairness/fig_subgroup_Barts_ancestry.pdf
+      hash: md5
+      md5: e8c3a20960f835863a5c6011ecdff013
+      size: 21849
+    - path: 
+        outs/figures/external_validation_fairness/fig_subgroup_Barts_haemoglobinopathy.pdf
+      hash: md5
+      md5: 81c42933359444add0d5c0aa09b99fb2
+      size: 17128
+    - path: outs/figures/external_validation_fairness/fig_subgroup_UCLH_age.pdf
+      hash: md5
+      md5: 6db2458343580b4a7f2e9ecf8f995df7
+      size: 18573
+    - path: outs/figures/external_validation_fairness/fig_subgroup_UCLH_ancestry.pdf
+      hash: md5
+      md5: a834b23ca5f96790cca7d8e4270a1134
+      size: 19729
+    - path: outs/tables/external_validation_fairness/ancestry_summary.tex
+      hash: md5
+      md5: bc5b1f0076c884613d5ef2740c57b4fe
+      size: 6013

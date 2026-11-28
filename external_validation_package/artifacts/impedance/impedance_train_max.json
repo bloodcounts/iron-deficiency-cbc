@@ -1,0 +1,6 @@
+{
+  "train_max": 15843.0,
+  "dataset": "INTERVAL",
+  "n_train_samples": 92336,
+  "n_columns": 128
+}

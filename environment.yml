@@ -1,0 +1,23 @@
+# Conda environment for the iron-deficiency analysis code.
+#
+#     conda env create -f environment.yml
+#     conda activate irondeficiency
+#
+# Conda supplies the interpreter and (on macOS) the OpenMP runtime xgboost
+# needs; everything else comes from pip via requirements.txt, so both
+# installation routes resolve to the same versions. Having conda-forge and pip
+# each provide builds of the same compiled packages is what let our analysis
+# environment hold a combination pip considers inconsistent -- see the fairlearn
+# note in requirements.txt.
+#
+# env_lock.txt is the exhaustive record of the environment the results were
+# produced in.
+name: irondeficiency
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - pip
+  - llvm-openmp        # runtime dependency of the xgboost wheel on macOS
+  - pip:
+      - -r requirements.txt

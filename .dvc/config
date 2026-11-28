@@ -1,0 +1,5 @@
+# The analysis ran with a shared DVC cache on institutional storage, materialised
+# as symlinks (`[cache] dir = <shared path>`, `shared = group`, `type = symlink`).
+# That setting has been removed for this release along with the other real paths
+# -- see the note at the top of params.yaml -- so DVC falls back to the default
+# local `.dvc/cache`, which is what you want for reading the pipeline definition.

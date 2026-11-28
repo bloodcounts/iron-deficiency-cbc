@@ -1,0 +1,10 @@
+# Enables `uv` to manage the local `.venv` in this directory.
+# Dependencies remain listed in requirements.txt (single source of truth).
+[project]
+name = "external-validation-package"
+version = "0.0.0"
+requires-python = ">=3.11"
+# No `readme` key: the working operations README is not part of this release.
+
+[tool.uv]
+package = false

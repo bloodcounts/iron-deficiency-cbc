@@ -1,0 +1,42 @@
+{
+  "tag": "deepcbc_latent_probe",
+  "kind": "deepcbc_probe",
+  "threshold": 0.15530686272646566,
+  "calibration_a": 4.659427908989116,
+  "calibration_b": -3.6997406929750323,
+  "classifier": "logreg",
+  "latent_dim": 768,
+  "use_hgb": true,
+  "hgb_median": 13.9,
+  "checkpoint_id": "ferr_finetuned_ret_pltf_260414_120020.pt",
+  "provenance": {
+    "seed": 47,
+    "checkpoint_id": "ferr_finetuned_ret_pltf_260414_120020.pt",
+    "n_train": 30997,
+    "n_val": 7278,
+    "positives_train": 6033,
+    "positives_val": 1316,
+    "best_C": 0.01,
+    "cv_balanced_acc": 0.814558086743473,
+    "split_source": "output_strict",
+    "ferritin_threshold": 15.0
+  },
+  "metrics": {
+    "val": {
+      "n": 7278,
+      "positives": 1316,
+      "auroc": 0.8571534357924403,
+      "auprc": 0.6230559557411054,
+      "sensitivity": 0.7879939209726444,
+      "specificity": 0.7727272727272727
+    },
+    "test": {
+      "n": 9042,
+      "positives": 1744,
+      "auroc": 0.8644268506389836,
+      "auprc": 0.6428232931627791,
+      "sensitivity": 0.7889908256880734,
+      "specificity": 0.771581255138394
+    }
+  }
+}

@@ -1,0 +1,796 @@
+stages:
+  # Generate ML results:
+  #   cmd: bash irondeficiency/scripts/run_ml_results.sh ${out_dir}
+  #   deps:
+  #   - irondeficiency/scripts/generate_ml_results.py
+  #   - irondeficiency/scripts/run_ml_results.sh
+  #   - ${out_dir}/model_predictions/ferrlessthan15_alltimepoints_predictions_xgboost_standard_FBC_alltimepoints.csv
+  #   - ${out_dir}/model_predictions/ferrlessthan15_alltimepoints_predictions_xgboost_HD_FBC_uncorr_alltimepoints.csv
+  #   outs:
+  #   - ${out_dir}/figures/results_figures_final_M:
+  #       cache: false
+  #   - ${out_dir}/figures/results_figures_final_F:
+  #       cache: false
+  #   - ${out_dir}/figures/results_figures_final_NAID_M:
+  #       cache: false
+  #   - ${out_dir}/csv_outs/results_final_M:
+  #       cache: false
+  #   - ${out_dir}/csv_outs/results_final_F:
+  #       cache: false
+  #   - ${out_dir}/csv_outs/results_final_NAID_M:
+  #       cache: false
+  #   params:
+  #   - out_dir
+  # 8 sex × NAID × RET-He combinations collapsed from 8 copy-pasted stages.
+  # Stage names in dvc.lock will be "Generate ML results@<key>".
+  Generate ML results:
+    foreach:
+      male_notNAID_withRETHe: "--sex=M"
+      male_notNAID_withoutRETHe: "--sex=M --without-rethe"
+      female_notNAID_withRETHe: "--sex=F"
+      female_notNAID_withoutRETHe: "--sex=F --without-rethe"
+      male_NAID_withRETHe: "--sex=M --naid"
+      male_NAID_withoutRETHe: "--sex=M --naid --without-rethe"
+      female_NAID_withRETHe: "--sex=F --naid"
+      female_NAID_withoutRETHe: "--sex=F --naid --without-rethe"
+    do:
+      cmd: python -m irondeficiency.scripts.ML_results_panel ${item}
+      deps:
+      - irondeficiency/scripts/ML_results_panel.py
+      - outs/model_predictions/ferrlessthan15_alltimepoints_predictions_xgboost_standard_FBC_alltimepoints.csv
+      - outs/model_predictions/ferrlessthan15_alltimepoints_predictions_xgboost_HD_FBC_uncorr_alltimepoints.csv
+      - ${out_dir}/deltadahl_ferritin_results/250501_test_predictions.csv
+      params:
+      - out_dir
+
+  # 2 NAID variants collapsed from 2 copy-pasted stages.
+  # Stage names in dvc.lock will be "Subgroup evaluation@<key>".
+  Subgroup evaluation:
+    foreach:
+      not_naid:
+        flags: ""
+        out_dir_suffix: "results_final"
+        fig_dir_suffix: "results_figures_final"
+      naid:
+        flags: "--naid"
+        out_dir_suffix: "results_final_NAID"
+        fig_dir_suffix: "results_figures_final_NAID"
+    do:
+      cmd: python -m irondeficiency.scripts.subgroup_evaluation ${item.flags}
+      deps:
+      - irondeficiency/scripts/subgroup_evaluation.py
+      - irondeficiency/ml_model_evaluation.py
+      - irondeficiency/metrics.py
+      - irondeficiency/paper_style.py
+      - outs/model_predictions/ferrlessthan15_alltimepoints_predictions_xgboost_standard_FBC_alltimepoints.csv
+      - outs/model_predictions/ferrlessthan15_alltimepoints_predictions_xgboost_HD_FBC_uncorr_alltimepoints.csv
+      - ${out_dir}/deltadahl_ferritin_results/250501_test_predictions.csv
+      - ${out_dir}/deltadahl_ferritin_results/250501_val_predictions.csv
+      - ${out_dir}/data/INTERVAL_preprocessed_decrypted_long.crypt
+      outs:
+      - outs/csv_outs/${item.out_dir_suffix}/subgroup_metrics.csv:
+          cache: false
+      - outs/csv_outs/${item.out_dir_suffix}/fairness_metrics.csv:
+          cache: false
+      plots:
+      - outs/figures/${item.fig_dir_suffix}/subgroup_age.pdf
+      - outs/figures/${item.fig_dir_suffix}/subgroup_crp.pdf
+      - outs/figures/${item.fig_dir_suffix}/subgroup_sex_menopause.pdf
+      - outs/figures/${item.fig_dir_suffix}/subgroup_comorbidities.pdf
+      - outs/figures/${item.fig_dir_suffix}/fairness_heatmap.pdf
+      params:
+      - out_dir
+      - interval_export
+
+  # External-validation figures + summary tables (Barts / UCLH).
+  # Regenerates the paper-styled ROC, PR, decision-curve, matched-sensitivity and
+  # learning-curve figures from the de-identified per-site plot_data_export/
+  # aggregates, plus two summary CSV tables. The two on-site-derived sweep tables
+  # live under external_validation_results/aggregate_inputs/ (cannot be recomputed
+  # here — they summarise patient-level data that never leaves the sites).
+  External validation panel:
+    cmd: python -m irondeficiency.scripts.external_validation_panel
+    deps:
+    - irondeficiency/scripts/external_validation_panel.py
+    - irondeficiency/external_validation
+    - irondeficiency/paper_style.py
+    - irondeficiency/figures.py
+    - external_validation_results/Barts/plot_data_export
+    - external_validation_results/UCLH/plot_data_export
+    - external_validation_results/aggregate_inputs/sweep_learning_curve.csv
+    - external_validation_results/aggregate_inputs/sweep_zeroshot_reference.csv
+    outs:
+    - outs/csv_outs/external_validation/combined_metrics.csv:
+        cache: false
+    - outs/csv_outs/external_validation/operating_points.csv:
+        cache: false
+    plots:
+    - outs/figures/external_validation/fig_roc.pdf
+    - outs/figures/external_validation/fig_pr.pdf
+    - outs/figures/external_validation/fig_decision_curve.pdf
+    - outs/figures/external_validation/fig_matched_sensitivity.pdf
+    - outs/figures/external_validation/fig_learning_curve.pdf
+
+  # External-validation subgroup / fairness figures (Barts / UCLH).
+  # The external-validation counterpart of the "Subgroup evaluation" stage: per
+  # site and dimension, a 2x2 sensitivity / specificity / PPV / ROC AUC panel
+  # across subgroups, plus a combined equalized-odds heatmap. Inputs are the
+  # tidy tables produced on-site by external_validation_package/
+  # fairness_evaluation.py (min group size 50) and returned as CSVs (Barts,
+  # transcribed from screenshots) or as printed-report .txt (UCLH); they cannot
+  # be recomputed here, as they summarise patient-level data that never leaves
+  # the sites. UCLH labelled only age and ancestry, so it has no
+  # fig_subgroup_UCLH_haemoglobinopathy.pdf and its row is blank in the heatmap.
+  # Also renders the per-ancestry haematology summary (HGB / MCV / MCH by
+  # ancestry and iron status) that accompanies those panels in the supplementary,
+  # from the parallel ancestry_summary_export/ directories.
+  External validation fairness:
+    cmd: python -m irondeficiency.scripts.external_validation_fairness
+    deps:
+    - irondeficiency/scripts/external_validation_fairness.py
+    - irondeficiency/external_validation/fairness.py
+    - irondeficiency/external_validation/ancestry_summary.py
+    - irondeficiency/external_validation/style.py
+    - irondeficiency/paper_style.py
+    - irondeficiency/figures.py
+    - external_validation_results/Barts/fairness_export
+    - external_validation_results/UCLH/fairness_export
+    - external_validation_results/Barts/ancestry_summary_export
+    - external_validation_results/UCLH/ancestry_summary_export
+    outs:
+    - outs/csv_outs/external_validation_fairness/subgroup_metrics.csv:
+        cache: false
+    - outs/csv_outs/external_validation_fairness/fairness_gaps.csv:
+        cache: false
+    - outs/csv_outs/external_validation_fairness/ancestry_summary.csv:
+        cache: false
+    # Pasted into the manuscript by hand, not \input: the Springer Nature
+    # template forbids including other .tex files.
+    - outs/tables/external_validation_fairness/ancestry_summary.tex:
+        cache: false
+    plots:
+    - outs/figures/external_validation_fairness/fig_subgroup_Barts_age.pdf
+    - outs/figures/external_validation_fairness/fig_subgroup_Barts_ancestry.pdf
+    - outs/figures/external_validation_fairness/fig_subgroup_Barts_haemoglobinopathy.pdf
+    - outs/figures/external_validation_fairness/fig_subgroup_UCLH_age.pdf
+    - outs/figures/external_validation_fairness/fig_subgroup_UCLH_ancestry.pdf
+    - outs/figures/external_validation_fairness/fig_legend.pdf
+    - outs/figures/external_validation_fairness/fig_fairness_heatmap.pdf
+
+  Generate impedance embeddings:
+    cmd: python -m irondeficiency.scripts.generate_impedance_embeddings
+    deps:
+    - irondeficiency/scripts/generate_impedance_embeddings.py
+    - external_validation_package/impedance_autoencoder.py
+    outs:
+    - ${out_dir}/INTERVAL_raw_rbc_embeddings.csv:
+        cache: false
+    params:
+    - out_dir
+    - interval_haas_folder
+
+  Add metainfo to decrypted INTERVAL:
+    cmd: python -m irondeficiency.scripts.import_decrypted_INTERVAL
+    deps:
+    - irondeficiency/scripts/import_decrypted_INTERVAL.py
+    - ${out_dir}/data/XN_SAMPLE_processed_INTERVAL_20250406_120836.csv
+    - ${out_dir}/INTERVAL_raw_rbc_embeddings.csv
+    outs:
+    - ${out_dir}/data/INTERVAL_queried_decrypted.crypt:
+        cache: false
+    params:
+    - out_dir
+    - interval_export
+    - interval_decrypt_export_linkage
+    - willtable
+    - interval_raw_rbc_embeddings
+    - interval_raw_ret_pltf
+  Add metainfo to export INTERVAL:
+    cmd: python -m irondeficiency.scripts.import_rich_INTERVAL
+    deps:
+    - irondeficiency/scripts/import_rich_INTERVAL.py
+    outs:
+    - ${out_dir}/data/INTERVAL_queried_export.crypt:
+        cache: false
+    metrics:
+    - outs/preprocessing_prisma/interval_export/01_import_INTERVAL_export_shape.json:
+        cache: false
+    params:
+    - out_dir
+    - interval_export
+    - interval_machine_linkage
+  BMI plots:
+    cmd: python -m irondeficiency.scripts.bmi_plots --type=export
+    deps:
+    - ${out_dir}/data/INTERVAL_preprocessed_export.crypt
+    - irondeficiency/scripts/bmi_plots.py
+    - irondeficiency/utils.py
+    plots:
+    - outs/figures/ferritin_bmi_hgbdrops_24M.pdf
+  # Clean decrypted Sysmex data:
+  #   cmd: python -m irondeficiency.scripts.technical_clean --dataset INTERVAL
+  #   deps:
+  #   - irondeficiency/scripts/technical_clean.py
+  #   - irondeficiency/utils.py
+  #   outs:
+  #   - ${out_dir}/data/INTERVAL_decrypted.crypt:
+  #           cache: false
+  #   params:
+  #   - out_dir
+  #   - dataset
+  # Clean decrypted Sysmex data for STRIDES:
+  #   cmd: python -m irondeficiency.scripts.technical_clean --dataset STRIDES
+  #   deps:
+  #   - irondeficiency/scripts/technical_clean.py
+  #   - irondeficiency/utils.py
+  #   outs:
+  #   - ${out_dir}/data/STRIDES_decrypted.crypt
+  #   params:
+  #   - out_dir
+  Current screening methods:
+    cmd: python -m irondeficiency.scripts.current_screening --type=export
+    deps:
+    - ${out_dir}/data/INTERVAL_preprocessed_export.crypt
+    - irondeficiency/scripts/current_screening.py
+    - irondeficiency/_feature_lists_export.py
+    - irondeficiency/utils.py
+    outs:
+    - outs/experimental_outputs/sensspec.pkl
+    - outs/experimental_outputs/sensspec.txt
+    - outs/csv_outs/sensspec.csv
+    plots:
+    - outs/figures/HGB_ferrlessthan15_violin.pdf
+    - outs/figures/MCV_ferrlessthan15_violin.pdf
+    - outs/figures/MCH_ferrlessthan15_violin.pdf
+  Decrypted - Add derived columns to INTERVAL data (unadjusted):
+    cmd: python -m irondeficiency.scripts.preprocess_rich_INTERVAL --type=decrypted --skip_adjustment
+    deps:
+    - irondeficiency/scripts/preprocess_rich_INTERVAL.py
+    - irondeficiency/_feature_lists_decrypted.py
+    - irondeficiency/utils.py
+    - ${out_dir}/data/INTERVAL_clean_noadjust_decrypted.crypt
+    outs:
+    - ${out_dir}/data/INTERVAL_preprocessed_noadjust_decrypted.crypt:
+        cache: false
+    params:
+    - out_dir
+  Decrypted - Add derived columns to INTERVAL data:
+    cmd: python -m irondeficiency.scripts.preprocess_rich_INTERVAL --type=decrypted
+    deps:
+    - irondeficiency/scripts/preprocess_rich_INTERVAL.py
+    - irondeficiency/_feature_lists_decrypted.py
+    - irondeficiency/utils.py
+    - ${out_dir}/data/INTERVAL_clean_decrypted.crypt
+    outs:
+    - ${out_dir}/data/INTERVAL_preprocessed_decrypted.crypt:
+        cache: false
+    params:
+    - out_dir
+  Decrypted - Make long dataframe with all timepoints from INTERVAL data:
+    cmd: python -m irondeficiency.scripts.make_decrypted_long --type=decrypted
+    deps:
+    - irondeficiency/scripts/preprocess_rich_INTERVAL.py
+    - irondeficiency/scripts/make_decrypted_long.py
+    - irondeficiency/_feature_lists_decrypted.py
+    - ${out_dir}/data/INTERVAL_preprocessed_decrypted.crypt
+    outs:
+    - ${out_dir}/data/INTERVAL_preprocessed_decrypted_long.crypt:
+        cache: false
+    params:
+    - out_dir
+  Decrypted - Make long dataframe with all timepoints from INTERVAL data (unadjusted):
+    cmd: python -m irondeficiency.scripts.make_decrypted_long --type=decrypted --skip_adjustment
+    deps:
+    - irondeficiency/scripts/preprocess_rich_INTERVAL.py
+    - irondeficiency/scripts/make_decrypted_long.py
+    - irondeficiency/_feature_lists_decrypted.py
+    - ${out_dir}/data/INTERVAL_preprocessed_noadjust_decrypted.crypt
+    outs:
+    - ${out_dir}/data/INTERVAL_preprocessed_noadjust_decrypted_long.crypt:
+        cache: false
+    params:
+    - out_dir
+  Decrypted - remove unreliable samples and DON'T GAM-adjust:
+    cmd: python -m irondeficiency.scripts.clinical_clean_INTERVAL --type=decrypted --skip_adjustment
+    deps:
+    - irondeficiency/scripts/clinical_clean_INTERVAL.py
+    - irondeficiency/_feature_lists_decrypted.py
+    - irondeficiency/utils.py
+    - irondeficiency/gam_functions.py
+    - ${out_dir}/data/INTERVAL_queried_decrypted.crypt
+    outs:
+    - ${out_dir}/data/INTERVAL_clean_noadjust_decrypted.crypt:
+        cache: false
+    params:
+    - out_dir
+    - outlier_MAD_threshold
+  Decrypted - remove unreliable samples and GAM-adjust:
+    cmd: python -m irondeficiency.scripts.clinical_clean_INTERVAL --type=decrypted
+    deps:
+    - irondeficiency/scripts/clinical_clean_INTERVAL.py
+    - irondeficiency/_feature_lists_decrypted.py
+    - irondeficiency/utils.py
+    - irondeficiency/gam_functions.py
+    - ${out_dir}/data/INTERVAL_queried_decrypted.crypt
+    outs:
+    - ${out_dir}/data/INTERVAL_clean_decrypted.crypt:
+        cache: false
+    params:
+    - out_dir
+    - outlier_MAD_threshold
+  Export - Add derived columns to INTERVAL data:
+    cmd: python -m irondeficiency.scripts.preprocess_rich_INTERVAL --type=export
+    deps:
+    - irondeficiency/scripts/preprocess_rich_INTERVAL.py
+    - irondeficiency/_feature_lists_export.py
+    - irondeficiency/utils.py
+    - ${out_dir}/data/INTERVAL_clean_export.crypt
+    outs:
+    - ${out_dir}/data/INTERVAL_preprocessed_export.crypt:
+        cache: false
+    metrics:
+    - outs/preprocessing_prisma/interval_export/03_add_derived_columns_shape.json:
+        cache: false
+    params:
+    - out_dir
+  Export - remove unreliable samples and GAM-adjust:
+    cmd: python -m irondeficiency.scripts.clinical_clean_INTERVAL --type=export
+    deps:
+    - irondeficiency/scripts/clinical_clean_INTERVAL.py
+    - irondeficiency/_feature_lists_export.py
+    - irondeficiency/utils.py
+    - irondeficiency/gam_functions.py
+    - ${out_dir}/data/INTERVAL_queried_export.crypt
+    outs:
+    - ${out_dir}/data/INTERVAL_clean_export.crypt:
+        cache: false
+    metrics:
+    - outs/preprocessing_prisma/interval_export/02_clinical_clean_INTERVAL_shape.json:
+        cache: false
+    params:
+    - out_dir
+    - outlier_MAD_threshold
+  Ferritin less than 15 (24 months) with XGBoost classifiers:
+    cmd: python -m irondeficiency.scripts.ml_train_classifier --type decrypted --models
+      xgboost --features standard_FBC_24m standard_FBC_bl_24m HD_FBC_24m HD_FBC_bl_24m
+      --n_splits=5 --experiment_name=ferrlessthan15_24m --use_agesex
+      --train_path="${out_dir}/data/train_test_splits/INTERVAL_decrypted_train_HD_FBC_bl_24m_ferritin_15_pgs_False.crypt"
+      --val_path="${out_dir}/data/train_test_splits/INTERVAL_decrypted_val_HD_FBC_bl_24m_ferritin_15_pgs_False.crypt"
+      --test_path="${out_dir}/data/train_test_splits/INTERVAL_decrypted_test_HD_FBC_bl_24m_ferritin_15_pgs_False.crypt"
+      --shap_explanations
+      # --use_newdonor_status
+      #  the delta version for EHR-CBC is called: standard_FBC_bl_24m_delta_ferritin_trialarm
+    always_changed: false
+    deps:
+    - irondeficiency/scripts/ml_train_classifier.py
+    - irondeficiency/_feature_lists_decrypted.py
+    - irondeficiency/_feature_lists_export.py
+    - irondeficiency/ml_utils.py
+    - irondeficiency/ml_model_evaluation.py
+    - irondeficiency/ml_model_trainer.py
+    - irondeficiency/feature_loader.py
+    - ${out_dir}/data/train_test_splits/
+    
+    # outs:
+    # - outs/text_outs/ferrlessthan15_24m_classification_evaluation_xgboost.txt
+    # plots:
+    # - outs/figures/ferrlessthan15_24m_roc_curve_xgboost.pdf
+    # - outs/figures/ferrlessthan15_24m_pr_curve_xgboost.pdf
+  Ferritin less than 15 (baseline) standard FBC PGS comparison:
+    cmd: python -m irondeficiency.scripts.ml_train_classifier --type decrypted --models
+      xgboost --features standard_FBC_bl HGB_bl --n_splits=5 --experiment_name=ferrlessthan15_baseline_standardFBC_nopgs
+      --use_agesex --use_heightweight 
+      --train_path="${out_dir}/data/train_test_splits/INTERVAL_decrypted_train_standard_FBC_bl_ferritin_15_pgs_True.crypt"
+      --val_path="${out_dir}/data/train_test_splits/INTERVAL_decrypted_val_standard_FBC_bl_ferritin_15_pgs_True.crypt"
+      --test_path="${out_dir}/data/train_test_splits/INTERVAL_decrypted_test_standard_FBC_bl_ferritin_15_pgs_True.crypt"
+      # --shap_explanations 
+    always_changed: false
+    deps:
+    - irondeficiency/scripts/ml_train_classifier.py
+    - irondeficiency/_feature_lists_decrypted.py
+    - irondeficiency/_feature_lists_export.py
+    - irondeficiency/ml_utils.py
+    - irondeficiency/ml_model_evaluation.py
+    - irondeficiency/ml_model_trainer.py
+    - irondeficiency/feature_loader.py
+    - ${out_dir}/data/train_test_splits/
+    
+    # outs:
+    # - outs/text_outs/ferrlessthan15_alltimepoints_standardFBC_nopgs_classification_evaluation_xgboost.txt
+    # plots:
+    # - outs/figures/ferrlessthan15_alltimepoints_standardFBC_nopgs_roc_curve_xgboost.pdf
+    # - outs/figures/ferrlessthan15_alltimepoints_standardFBC_nopgs_pr_curve_xgboost.pdf
+  Ferritin less than 15 (all timepoints) classifier:
+    cmd: python -m irondeficiency.scripts.ml_train_classifier --type decrypted --models
+      xgboost --features standard_FBC_alltimepoints standard_FBC_RetHe_alltimepoints HD_FBC_uncorr_alltimepoints
+      --n_splits=5 --experiment_name=ferrlessthan15_alltimepoints --use_agesex --use_analyser_ID
+      --train_path="${out_dir}/data/train_test_splits/INTERVAL_decrypted_train_HD_FBC_alltimepoints_ferritin_15_pgs_False.crypt"
+      --val_path="${out_dir}/data/train_test_splits/INTERVAL_decrypted_val_HD_FBC_alltimepoints_ferritin_15_pgs_False.crypt"
+      --test_path="${out_dir}/data/train_test_splits/INTERVAL_decrypted_test_HD_FBC_alltimepoints_ferritin_15_pgs_False.crypt"
+      --shap_explanations
+    deps:
+    - irondeficiency/scripts/ml_train_classifier.py
+    - irondeficiency/_feature_lists_decrypted.py
+    - irondeficiency/_feature_lists_export.py
+    - irondeficiency/ml_utils.py
+    - irondeficiency/ml_model_evaluation.py
+    - irondeficiency/ml_model_trainer.py
+    - irondeficiency/feature_loader.py
+    - ${out_dir}/data/train_test_splits/
+    outs:
+    - outs/model_predictions/ferrlessthan15_alltimepoints_predictions_xgboost_standard_FBC_alltimepoints.csv
+    - outs/model_predictions/ferrlessthan15_alltimepoints_predictions_xgboost_HD_FBC_uncorr_alltimepoints.csv
+    
+    # outs:
+    # - outs/text_outs/ferrlessthan15_alltimepoints_classification_evaluation_random_forest.txt
+    # plots:
+    # - outs/figures/ferrlessthan15_alltimepoints_roc_curve_random_forest.pdf
+    # - outs/figures/ferrlessthan15_alltimepoints_pr_curve_random_forest.pdf
+
+  Ferritin less than 15 (all timepoints) classifier using current screening and PGS:
+    cmd: python -m irondeficiency.scripts.ml_train_classifier --type decrypted --models
+      xgboost --features current_screening_alltimepoints
+      --n_splits=5 --experiment_name=ferrlessthan15_alltimepoints_current_screening_pgs --use_agesex --use_pgs
+      --train_path="${out_dir}/data/train_test_splits/INTERVAL_decrypted_train_current_screening_alltimepoints_ferritin_15_pgs_True.crypt"
+      --val_path="${out_dir}/data/train_test_splits/INTERVAL_decrypted_val_current_screening_alltimepoints_ferritin_15_pgs_True.crypt"
+      --test_path="${out_dir}/data/train_test_splits/INTERVAL_decrypted_test_current_screening_alltimepoints_ferritin_15_pgs_True.crypt"
+      --shap_explanations
+    deps:
+    - irondeficiency/scripts/ml_train_classifier.py
+    - irondeficiency/_feature_lists_decrypted.py
+    - irondeficiency/_feature_lists_export.py
+    - irondeficiency/ml_utils.py
+    - irondeficiency/ml_model_evaluation.py
+    - irondeficiency/ml_model_trainer.py
+    - irondeficiency/feature_loader.py
+    - ${out_dir}/data/train_test_splits/
+    # outs:
+    # - outs/model_predictions/ferrlessthan15_alltimepoints_predictions_xgboost_current_screening_alltimepoints.csv
+
+  Ferritin less than 15 (baseline) with XGBoost classifiers and PGS:
+    cmd: python -m irondeficiency.scripts.ml_train_classifier --type decrypted --models
+      xgboost --features standard_FBC_bl HGB_bl --n_splits=5 --experiment_name=ferrlessthan15_baseline_standardFBC_pgs
+      --use_agesex --use_pgs --use_heightweight
+      --train_path="${out_dir}/data/train_test_splits/INTERVAL_decrypted_train_standard_FBC_bl_ferritin_15_pgs_True.crypt"
+      --val_path="${out_dir}/data/train_test_splits/INTERVAL_decrypted_val_standard_FBC_bl_ferritin_15_pgs_True.crypt"
+      --test_path="${out_dir}/data/train_test_splits/INTERVAL_decrypted_test_standard_FBC_bl_ferritin_15_pgs_True.crypt"
+      --shap_explanations
+    always_changed: false
+    deps:
+    - irondeficiency/scripts/ml_train_classifier.py
+    - irondeficiency/_feature_lists_decrypted.py
+    - irondeficiency/_feature_lists_export.py
+    - irondeficiency/ml_utils.py
+    - irondeficiency/ml_model_evaluation.py
+    - irondeficiency/ml_model_trainer.py
+    - irondeficiency/feature_loader.py
+    - ${out_dir}/data/train_test_splits/
+    
+    # outs:
+    # - outs/text_outs/ferrlessthan15_alltimepoints_pgs_classification_evaluation_random_forest.txt
+    # plots:
+    # - outs/figures/ferrlessthan15_alltimepoints_pgs_roc_curve_random_forest.pdf
+    # - outs/figures/ferrlessthan15_alltimepoints_pgs_pr_curve_random_forest.pdf
+  Ferritin less than 15 (baseline) with XGBoost classifiers without FBC:
+    cmd: python -m irondeficiency.scripts.ml_train_classifier --type decrypted --models
+      xgboost --features non_blood --n_splits=5 --experiment_name=ferrlessthan15_baseline_nonblood_pgs
+      --use_agesex --use_heightweight --use_pgs
+      --train_path="${out_dir}/data/train_test_splits/INTERVAL_decrypted_train_standard_FBC_bl_ferritin_15_pgs_True.crypt"
+      --val_path="${out_dir}/data/train_test_splits/INTERVAL_decrypted_val_standard_FBC_bl_ferritin_15_pgs_True.crypt"
+      --test_path="${out_dir}/data/train_test_splits/INTERVAL_decrypted_test_standard_FBC_bl_ferritin_15_pgs_True.crypt"
+      --shap_explanations
+    always_changed: false
+    deps:
+    - irondeficiency/scripts/ml_train_classifier.py
+    - irondeficiency/_feature_lists_decrypted.py
+    - irondeficiency/_feature_lists_export.py
+    - irondeficiency/ml_utils.py
+    - irondeficiency/ml_model_evaluation.py
+    - irondeficiency/ml_model_trainer.py
+    - irondeficiency/feature_loader.py
+    - ${out_dir}/data/train_test_splits/
+    
+    # outs:
+    # - outs/text_outs/ferrlessthan15_alltimepoints_nonblood_classification_evaluation_random_forest.txt
+    # plots:
+    # - outs/figures/ferrlessthan15_alltimepoints_nonblood_roc_curve_random_forest.pdf
+    # - outs/figures/ferrlessthan15_alltimepoints_nonblood_pr_curve_random_forest.pdf
+  Ferritin less than 15 (baseline) with XGBoost classifiers without FBC and without PGS:
+    cmd: python -m irondeficiency.scripts.ml_train_classifier --type decrypted --models
+      xgboost --features non_blood --n_splits=5 --experiment_name=ferrlessthan15_baseline_nonblood_nopgs
+      --use_agesex --use_heightweight
+      --train_path="${out_dir}/data/train_test_splits/INTERVAL_decrypted_train_standard_FBC_bl_ferritin_15_pgs_True.crypt"
+      --val_path="${out_dir}/data/train_test_splits/INTERVAL_decrypted_val_standard_FBC_bl_ferritin_15_pgs_True.crypt"
+      --test_path="${out_dir}/data/train_test_splits/INTERVAL_decrypted_test_standard_FBC_bl_ferritin_15_pgs_True.crypt"
+      --shap_explanations
+    deps:
+    - irondeficiency/scripts/ml_train_classifier.py
+    - irondeficiency/_feature_lists_decrypted.py
+    - irondeficiency/_feature_lists_export.py
+    - irondeficiency/ml_utils.py
+    - irondeficiency/ml_model_evaluation.py
+    - irondeficiency/ml_model_trainer.py
+    - irondeficiency/feature_loader.py
+    - ${out_dir}/data/train_test_splits/
+    
+    # outs:
+    # - outs/text_outs/ferrlessthan15_alltimepoints_nonblood_nongenetic_classification_evaluation_random_forest.txt
+    # plots:
+    # - outs/figures/ferrlessthan15_alltimepoints_nonblood_nongenetic_roc_curve_random_forest.pdf
+    # - outs/figures/ferrlessthan15_alltimepoints_nonblood_nongenetic_pr_curve_random_forest.pdf
+  # Hb deferral classification with Random Forest classifiers:
+  #   cmd: python -m irondeficiency.scripts.ml_train_classifier --type decrypted --models
+  #     random_forest --features standard_FBC_trialarm_deferral HD_FBC_trialarm_deferral
+  #     HD_FBC_ferritin_trialarm_deferral --n_splits=5 --experiment_name=trialarm_deferral
+  #     --target deferral_24m --use_agesex
+  #   deps:
+  #   - irondeficiency/scripts/ml_train_classifier.py
+  #   - irondeficiency/_feature_lists_decrypted.py
+  #   - irondeficiency/_feature_lists_export.py
+  #   - irondeficiency/ml_utils.py
+  #   - irondeficiency/ml_model_evaluation.py
+  #   - irondeficiency/ml_model_trainer.py
+  #   - irondeficiency/feature_loader.py
+  #   - ${out_dir}/data/train_test_splits/
+    
+  #   # outs:
+  #   # - outs/text_outs/trialarm_deferral_classification_evaluation_random_forest.txt
+  #   # plots:
+  #   # - outs/figures/trialarm_deferral_roc_curve_random_forest.pdf
+  #   # - outs/figures/trialarm_deferral_pr_curve_random_forest.pdf
+  # Hb under donation threshold with Random Forest classifiers:
+  #   cmd: python -m irondeficiency.scripts.ml_train_classifier --type decrypted --models
+  #     xgboost --experiment_name=hb_underdonorthreshold --target hb_underdonorthreshold
+  #     --features HD_FBC_bl HD_FBC_bl_24m HD_FBC_bl_ferritin_trialarm HD_FBC_bl_24m_ferritin_trialarm
+  #     --balance_data none --use_agesex
+  #   deps:
+  #   - irondeficiency/scripts/ml_train_classifier.py
+  #   - irondeficiency/_feature_lists_decrypted.py
+  #   - irondeficiency/_feature_lists_export.py
+  #   - irondeficiency/ml_utils.py
+  #   - irondeficiency/ml_model_evaluation.py
+  #   - irondeficiency/ml_model_trainer.py
+  #   - irondeficiency/feature_loader.py
+  #   - ${out_dir}/data/train_test_splits/
+    
+    # outs:
+    # - outs/text_outs/hb_underdonorthreshold_classification_evaluation_random_forest.txt
+    # plots:
+    # - outs/figures/hb_underdonorthreshold_roc_curve_random_forest.pdf
+    # - outs/figures/hb_underdonorthreshold_pr_curve_random_forest.pdf
+  # Disabled: the "dropout" subjects investigated here turned out not to be
+  # actual dropouts (a data fluke), so the analysis is not used. The stage also
+  # pulls in an old statsmodels that is incompatible with the env's scipy.
+  # Investigate INTERVAL dropouts:
+  #   cmd: python -m irondeficiency.scripts.investigate_dropouts --type=export
+  #   deps:
+  #   - ${out_dir}/data/INTERVAL_preprocessed_export.crypt
+  #   - irondeficiency/scripts/investigate_dropouts.py
+  #   outs:
+  #   - outs/csv_outs/dropout_statistics_female.csv
+  #   - outs/csv_outs/dropout_statistics_male.csv
+  Make Hb vs Ferritin at baseline spline plot:
+    cmd: python -m irondeficiency.scripts.make_ferritin_hb_spline --type=export
+    deps:
+    - ${out_dir}/data/INTERVAL_preprocessed_export.crypt
+    - irondeficiency/scripts/make_ferritin_hb_spline.py
+    plots:
+    - outs/figures/results_figures_final/spline_female_HbFerr_lowinflammation.pdf
+    - outs/figures/results_figures_final/spline_male_HbFerr_lowinflammation.pdf
+  Make Multi-CBC vs Ferritin at baseline spline plot:
+    cmd: python -m irondeficiency.scripts.make_multispline --type=export
+    deps:
+    - ${out_dir}/data/INTERVAL_preprocessed_export.crypt
+    - irondeficiency/scripts/make_multispline.py
+    plots:
+    - outs/figures/results_figures_final/multi_spline_FBC_ferritin.pdf
+  Make three CBC distribution plots by iron status:
+    cmd: python -m irondeficiency.scripts.make_threeCBC_displots --type=export
+    deps:
+    - ${out_dir}/data/INTERVAL_preprocessed_export.crypt
+    - irondeficiency/scripts/make_threeCBC_displots.py
+    plots:
+    - outs/figures/results_figures_final/three_iron_features_plots.pdf
+    - outs/figures/results_figures_final/three_iron_features_plots.svg
+  Make Sankey plot of iron status distribution + tables:
+    cmd: python -m irondeficiency.scripts.make_sankey_and_tables --type=export
+    deps:
+    - ${out_dir}/data/INTERVAL_preprocessed_export.crypt
+    - irondeficiency/scripts/make_sankey_and_tables.py
+    outs:
+    - outs/csv_outs/irongroups_bl.csv
+    - outs/csv_outs/irongroups_24m.csv
+    plots:
+    - outs/figures/sankey_bl_24m.pdf
+  Make train test splits:
+    cmd: python -m irondeficiency.scripts.train_test_split_script
+    deps:
+    - irondeficiency/scripts/train_test_split.py
+    - irondeficiency/scripts/train_test_split_script.py
+    - irondeficiency/_feature_lists_decrypted.py
+    - irondeficiency/_feature_lists_export.py
+    - irondeficiency/ml_utils.py
+    - irondeficiency/feature_loader.py
+    - ${out_dir}/data/INTERVAL_preprocessed_decrypted.crypt
+    - ${out_dir}/data/INTERVAL_preprocessed_export.crypt
+    - ${out_dir}/data/INTERVAL_preprocessed_decrypted_long.crypt
+    outs:
+    - ${out_dir}/data/train_test_splits/:
+        cache: false
+  Sex classification on HD-FBC classifier:
+    cmd: python -m irondeficiency.scripts.ml_train_classifier --type decrypted --models
+      xgboost --features HD_FBC_uncorr_alltimepoints --n_splits=5 --experiment_name=sexclasser
+      --target sex
+      --shap_explanations
+      --use_model_predictions_directly
+    deps:
+    - irondeficiency/scripts/ml_train_classifier.py
+    - irondeficiency/_feature_lists_decrypted.py
+    - irondeficiency/_feature_lists_export.py
+    - irondeficiency/ml_utils.py
+    - irondeficiency/ml_model_evaluation.py
+    - irondeficiency/ml_model_trainer.py
+    - ${out_dir}/data/train_test_splits/
+    # outs:
+    # - outs/text_outs/sexclasser_classification_evaluation_random_forest.txt
+    # plots:
+    # - outs/figures/sexclasser_roc_curve_random_forest.pdf
+    # - outs/figures/sexclasser_pr_curve_random_forest.pdf
+  Blood type O classification on HD-FBC classifier:
+    cmd: python -m irondeficiency.scripts.ml_train_classifier --type decrypted --models
+      xgboost --features HD_FBC_uncorr_alltimepoints --n_splits=5 --experiment_name=ABOclasser
+      --target bloodtype_O
+      --shap_explanations
+      --use_model_predictions_directly
+    deps:
+    - irondeficiency/scripts/ml_train_classifier.py
+    - irondeficiency/_feature_lists_decrypted.py
+    - irondeficiency/_feature_lists_export.py
+    - irondeficiency/ml_utils.py
+    - irondeficiency/ml_model_evaluation.py
+    - irondeficiency/ml_model_trainer.py
+    - ${out_dir}/data/train_test_splits/
+    # outs:
+    # - outs/text_outs/ABOclasser_classification_evaluation_random_forest.txt
+    # plots:
+    # - outs/figures/ABOclasser_roc_curve_random_forest.pdf
+    # - outs/figures/ABOclasser_pr_curve_random_forest.pdf
+  Rhd positive classification on HD-FBC classifier:
+    cmd: python -m irondeficiency.scripts.ml_train_classifier --type decrypted --models
+      xgboost --features HD_FBC_uncorr_alltimepoints --n_splits=5 --experiment_name=RhDclasser
+      --target rhd_positive
+      --shap_explanations
+      --use_model_predictions_directly
+    deps:
+    - irondeficiency/scripts/ml_train_classifier.py
+    - irondeficiency/_feature_lists_decrypted.py
+    - irondeficiency/_feature_lists_export.py
+    - irondeficiency/ml_utils.py
+    - irondeficiency/ml_model_evaluation.py
+    - irondeficiency/ml_model_trainer.py
+    - ${out_dir}/data/train_test_splits/
+
+  Ferritin less than 15 (all timepoints) classifier (multilevel):
+    cmd: python -m irondeficiency.scripts.ml_train_classifier --type decrypted --models
+      xgboost --features standard_FBC_alltimepoints HD-FBC_noGaussian_noIP HD_FBC_noGaussian HD_FBC_uncorr_alltimepoints
+      --n_splits=5 --experiment_name=ferrlessthan15_alltimepoints_multilevel --use_agesex --use_analyser_ID
+      --train_path="${out_dir}/data/train_test_splits/INTERVAL_decrypted_train_HD_FBC_alltimepoints_ferritin_15_pgs_False.crypt"
+      --val_path="${out_dir}/data/train_test_splits/INTERVAL_decrypted_val_HD_FBC_alltimepoints_ferritin_15_pgs_False.crypt"
+      --test_path="${out_dir}/data/train_test_splits/INTERVAL_decrypted_test_HD_FBC_alltimepoints_ferritin_15_pgs_False.crypt"
+      # --shap_explanations
+    deps:
+    - irondeficiency/scripts/ml_train_classifier.py
+    - irondeficiency/_feature_lists_decrypted.py
+    - irondeficiency/_feature_lists_export.py
+    - irondeficiency/ml_utils.py
+    - irondeficiency/ml_model_evaluation.py
+    - irondeficiency/ml_model_trainer.py
+    - irondeficiency/feature_loader.py
+    - ${out_dir}/data/train_test_splits/
+  Ferritin less than 15 (all timepoints) classifier (multilevel, no RET):
+    cmd: python -m irondeficiency.scripts.ml_train_classifier --type decrypted --models
+      xgboost --features standard_FBC_alltimepoints HD-FBC_noGaussian_noRET_noIP HD-FBC_noGaussian_noRET HD_FBC_noRET
+      --n_splits=5 --experiment_name=ferrlessthan15_alltimepoints_multilevel_noRET --use_agesex --use_analyser_ID
+      --train_path="${out_dir}/data/train_test_splits/INTERVAL_decrypted_train_HD_FBC_alltimepoints_ferritin_15_pgs_False.crypt"
+      --val_path="${out_dir}/data/train_test_splits/INTERVAL_decrypted_val_HD_FBC_alltimepoints_ferritin_15_pgs_False.crypt"
+      --test_path="${out_dir}/data/train_test_splits/INTERVAL_decrypted_test_HD_FBC_alltimepoints_ferritin_15_pgs_False.crypt"
+      # --shap_explanations
+    deps:
+    - irondeficiency/scripts/ml_train_classifier.py
+    - irondeficiency/_feature_lists_decrypted.py
+    - irondeficiency/_feature_lists_export.py
+    - irondeficiency/ml_utils.py
+    - irondeficiency/ml_model_evaluation.py
+    - irondeficiency/ml_model_trainer.py
+    - irondeficiency/feature_loader.py
+    - ${out_dir}/data/train_test_splits/
+  Ferritin less than 15 (all timepoints) classifier (multilevel, no PLT-F):
+    cmd: python -m irondeficiency.scripts.ml_train_classifier --type decrypted --models
+      xgboost --features standard_FBC_alltimepoints HD-FBC_noGaussian_noPLTF_noIP HD-FBC_noGaussian_noPLTF HD_FBC_noPLTF
+      --n_splits=5 --experiment_name=ferrlessthan15_alltimepoints_multilevel_noPLTF --use_agesex --use_analyser_ID
+      --train_path="${out_dir}/data/train_test_splits/INTERVAL_decrypted_train_HD_FBC_alltimepoints_ferritin_15_pgs_False.crypt"
+      --val_path="${out_dir}/data/train_test_splits/INTERVAL_decrypted_val_HD_FBC_alltimepoints_ferritin_15_pgs_False.crypt"
+      --test_path="${out_dir}/data/train_test_splits/INTERVAL_decrypted_test_HD_FBC_alltimepoints_ferritin_15_pgs_False.crypt"
+      # --shap_explanations
+    deps:
+    - irondeficiency/scripts/ml_train_classifier.py
+    - irondeficiency/_feature_lists_decrypted.py
+    - irondeficiency/_feature_lists_export.py
+    - irondeficiency/ml_utils.py
+    - irondeficiency/ml_model_evaluation.py
+    - irondeficiency/ml_model_trainer.py
+    - irondeficiency/feature_loader.py
+    - ${out_dir}/data/train_test_splits/
+  Ferritin less than 15 (all timepoints) classifier (multilevel, no RET, no PLT-F):
+    cmd: python -m irondeficiency.scripts.ml_train_classifier --type decrypted --models
+      xgboost --features standard_FBC_alltimepoints HD-FBC_noGaussian_noRET_noPLTF_noIP HD-FBC_noGaussian_noRET_noPLTF HD_FBC_noRET_noPLTF
+      --n_splits=5 --experiment_name=ferrlessthan15_alltimepoints_multilevel_noRET_noPLTF --use_agesex --use_analyser_ID
+      --train_path="${out_dir}/data/train_test_splits/INTERVAL_decrypted_train_HD_FBC_alltimepoints_ferritin_15_pgs_False.crypt"
+      --val_path="${out_dir}/data/train_test_splits/INTERVAL_decrypted_val_HD_FBC_alltimepoints_ferritin_15_pgs_False.crypt"
+      --test_path="${out_dir}/data/train_test_splits/INTERVAL_decrypted_test_HD_FBC_alltimepoints_ferritin_15_pgs_False.crypt"
+      # --shap_explanations
+    deps:
+    - irondeficiency/scripts/ml_train_classifier.py
+    - irondeficiency/_feature_lists_decrypted.py
+    - irondeficiency/_feature_lists_export.py
+    - irondeficiency/ml_utils.py
+    - irondeficiency/ml_model_evaluation.py
+    - irondeficiency/ml_model_trainer.py
+    - irondeficiency/feature_loader.py
+    - ${out_dir}/data/train_test_splits/
+    # outs:
+    # - outs/text_outs/RhDclasser_classification_evaluation_random_forest.txt
+    # plots:
+    # - outs/figures/RhDclasser_roc_curve_random_forest.pdf
+    # - outs/figures/RhDclasser_pr_curve_random_forest.pdf
+  # Write CSVs into Excel Spreadsheet:
+  #   cmd: python -m irondeficiency.scripts.to_excel
+  #   deps:
+  #   - irondeficiency/scripts/to_excel.py
+  #   - /path/to/repo/outs/csv_outs/ferrlessthan15_proba_bins_xgboost_ferrlow_bl.csv
+  #   - /path/to/repo/outs/csv_outs/misclassified_samples_ferritinrange_HGB,
+  #     MCV, MCH.csv
+  #   - /path/to/repo/outs/csv_outs/misclassified_samples_ferritinrange_Three
+  #     iron features.csv
+  #   - /path/to/repo/outs/csv_outs/proba_bins_random_forest_ferrlow_bl.csv
+  #   - /path/to/repo/outs/csv_outs/dropout_statistics_female.csv
+  #   - /path/to/repo/outs/csv_outs/ferrlessthan15_alltimepoints_nonblood_proba_bins_random_forest_ferrlow_bl.csv
+  #   - /path/to/repo/outs/csv_outs/misclassified_samples_ferritinrange_Standard_FBC_features.csv
+  #   - /path/to/repo/outs/csv_outs/misclassified_samples_ferr15_HGB_MCV_MCH.csv
+  #   - /path/to/repo/outs/csv_outs/ferrlessthan15_alltimepoints_proba_bins_xgboost_ferrlow.csv
+  #   - /path/to/repo/outs/csv_outs/ferrlessthan15_alltimepoints_wrong_predictions_random_forest_HD_FBC_uncorr_alltimepoints.csv
+  #   - /path/to/repo/outs/csv_outs/ferrlessthan15_proba_bins_random_forest_ferrlow_bl.csv
+  #   - /path/to/repo/outs/csv_outs/ferrlessthan15_24m_proba_bins_random_forest_ferrlow_24m.csv
+  #   - /path/to/repo/outs/csv_outs/hb_underdonorthreshold_48m_proba_bins_mlp_HGB_under_donation_threshold_48m.csv
+  #   - /path/to/repo/outs/csv_outs/ferrlessthan15_hdonly_proba_bins_random_forest_ferrlow.csv
+  #   - /path/to/repo/outs/csv_outs/misclassified_samples_ferritinrange_HD-FBC
+  #     features.csv
+  #   - /path/to/repo/outs/csv_outs/ferrlessthan15_alltimepoints_pgs_proba_bins_random_forest_ferrlow.csv
+  #   - /path/to/repo/outs/csv_outs/misclassified_samples_ferritinrange_HGB_MCV_MCH.csv
+  #   - /path/to/repo/outs/csv_outs/trialarm_deferral_proba_bins_random_forest_hgb_deferral_24m.csv
+  #   - /path/to/repo/outs/csv_outs/hb_underdonorthreshold_proba_bins_random_forest_HGB_under_donation_threshold_24m.csv
+  #   - /path/to/repo/outs/csv_outs/sensspec.csv
+  #   - /path/to/repo/outs/csv_outs/dropout_statistics_male.csv
+  #   - /path/to/repo/outs/csv_outs/irongroups_24m.csv
+  #   - /path/to/repo/outs/csv_outs/irongroups_bl.csv
+  #   - /path/to/repo/outs/csv_outs/ferrlessthan15_alltimepoints_proba_bins_mlp_ferrlow.csv
+  #   - /path/to/repo/outs/csv_outs/ferrlessthan15_alltimepoints_wrong_predictions_random_forest_standard_FBC_alltimepoints.csv
+  #   - /path/to/repo/outs/csv_outs/ferrlessthan15_alltimepoints_proba_bins_random_forest_ferrlow.csv
+  #   - /path/to/repo/outs/csv_outs/ferrlessthan15_alltimepoints_standardFBC_pgs_proba_bins_random_forest_ferrlow.csv
+  #   - /path/to/repo/outs/csv_outs/hb_underdonorthreshold_48m_proba_bins_random_forest_HGB_under_donation_threshold_48m.csv
+  #   - /path/to/repo/outs/csv_outs/trialarm_deferral_proba_bins_xgboost_hgb_deferral_24m.csv
+  #   - /path/to/repo/outs/csv_outs/ferrlessthan15_alltimepoints_pgs_wrong_predictions_random_forest_standard_FBC_alltimepoints.csv
+  #   - /path/to/repo/outs/csv_outs/misclassified_samples_ferr15_HD-FBC_features.csv
+  #   - /path/to/repo/outs/csv_outs/X_test_HD-FBC.csv
+  #   - /path/to/repo/outs/csv_outs/sexclasser_proba_bins_random_forest_subject_gender.csv
+  #   - /path/to/repo/outs/csv_outs/ferrlessthan15_alltimepoints_pgs_wrong_predictions_random_forest_HD_FBC_uncorr_alltimepoints.csv
+  #   - /path/to/repo/outs/csv_outs/ferrlessthan15_alltimepoints_standardFBC_pgs_wrong_predictions_random_forest_standard_FBC_alltimepoints.csv
+  #   - /path/to/repo/outs/csv_outs/CUH_database_structure.csv
+  #   - /path/to/repo/outs/csv_outs/debug_proba_bins_mlp_ferrlow_bl.csv
+  #   - /path/to/repo/outs/csv_outs/misclassified_samples_ferritinrange_Standard
+  #     FBC features.csv
+  #   - /path/to/repo/outs/csv_outs/proba_bins_xgboost_ferrlow_bl.csv
+  #   - /path/to/repo/outs/csv_outs/misclassified_samples_ferritinrange_HD-FBC_features.csv
+  #   - /path/to/repo/outs/csv_outs/misclassified_samples_ferr15_Standard_FBC_features.csv
+  #   outs:
+  #   - outs/IronDeficiencyPaperTables.xlsx

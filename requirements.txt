@@ -1,0 +1,66 @@
+# Direct dependencies of the iron-deficiency analysis code, pinned to the
+# versions the manuscript's results were produced with (Python 3.12.10).
+#
+# This is the list the code actually imports; transitive dependencies are left
+# to the resolver. `env_lock.txt` records the complete environment, exactly as
+# it stood, for anyone who needs to reconstruct it bit for bit.
+#
+#     pip install -r requirements.txt
+#
+# Version notes worth knowing before relaxing a pin:
+#   * pandas 3.x -- the pipeline relies on copy-on-write semantics; under
+#     pandas 2.x the preprocessing and GAM-adjustment stages raise
+#     chained-assignment warnings and can silently drop writes.
+#   * scikit-learn 1.9 -- the calibration and RocCurveDisplay APIs changed at
+#     1.7; earlier versions need edits to the plotting code.
+#   * xgboost 3.0 -- the bundled model pickles were written by this version.
+#     On macOS its wheel needs the OpenMP runtime: `brew install libomp`.
+#   * fairlearn -- see the note beside its entry below.
+
+# --- core numerics / data ---
+numpy==2.4.6
+pandas==3.0.3
+scipy==1.16.3
+joblib==1.5.3
+tqdm==4.67.3
+PyYAML==6.0.3
+
+# --- modelling ---
+scikit-learn==1.9.0
+xgboost==3.0.0
+imbalanced-learn==0.13.0
+pygam==0.12.0
+shap==0.47.2
+# The analysis ran fairlearn 0.13.0, which declares scipy<1.16 -- a bound
+# conda-forge does not apply, so our environment paired it with scipy 1.16.3
+# quite happily, but pip refuses that combination. 0.14.0 drops the bound and
+# returns bit-identical values for the two things used here (MetricFrame and
+# equalized_odds_difference), verified on fixed inputs against 0.13.0.
+fairlearn>=0.14.0
+testAUC==1.1.0
+torch==2.12.0            # impedance autoencoder; CPU build is sufficient
+
+# --- figures ---
+matplotlib==3.10.9
+seaborn==0.13.2
+SciencePlots==2.2.1
+cycler==0.12.1
+plotly==6.0.1
+kaleido==0.2.1           # static export backend for the plotly Sankey figures
+
+# --- pipeline / IO ---
+dvc==3.59.1
+# Transitive, but constrained here because dvc 3.59.1 asks only for
+# pathspec>=0.10.3 and pathspec 1.x removed the private _DIR_MARK that dvc's
+# ignore handling imports: any dvc command dies on import without this bound.
+pathspec==0.12.1
+CryptPandas==1.0.1       # reads and writes the encrypted .crypt intermediates
+
+# --- notebooks (only needed to run the figure notebooks) ---
+ipython==9.14.0
+ipywidgets==8.1.8
+
+# --- optional, not needed for anything in the manuscript ---
+# h5py==3.13.0           # DeepCBC HDF5 route in external_validation_package
+# tabpfn                 # only with --models tabpfn / autotabpfn
+# tabpfn_extensions

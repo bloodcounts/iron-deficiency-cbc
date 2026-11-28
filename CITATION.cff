@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the article and this software release."
+title: "A foundation model for blood enables non-anaemic iron deficiency detection using complete blood count data (this paper), iron_deficiency code repository"
+type: software
+license: MIT
+version: 1.0.0
+date-released: 2026-11-28
+repository-code: "https://github.com/bloodcounts/iron-deficiency-cbc"
+authors:
+  - family-names: Kreuter
+    given-names: Daniel
+  - family-names: Taylor
+    given-names: Joseph
+  - family-names: Deltadahl
+    given-names: Simon
+  - family-names: Roberts
+    given-names: Michael

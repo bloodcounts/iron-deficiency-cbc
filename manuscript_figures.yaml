@@ -1,0 +1,249 @@
+# Figures synced from this pipeline into the paper repo.
+#
+# Refresh them with:
+#     dvc repro
+#     python -m irondeficiency.scripts.sync_manuscript_figures
+#
+# Only the figures that sn-article.tex actually \includegraphics are listed. The
+# pipeline emits several hundred more, and an earlier upload of the whole
+# outs/figures/ tree is why the paper repo carries files it never uses -- those
+# are deliberately not synced.
+#
+# `src` is relative to this repo, `dest` to the paper repo. Both are explicit
+# because the basename alone is ambiguous: test_roc.pdf exists in nine output
+# directories. Two traps in particular:
+#
+#   * `Generate ML results` writes into results_figures_final[_NAID]/
+#     {with,without}_rethe/. The files still sitting at the top level of
+#     results_figures_final/ predate that split (April) and are stale -- never
+#     sync from there. The main text uses the without-RET-He variant (3 models,
+#     AUC 0.87/0.91/0.91); the withRetHe supplementary uses with_rethe (4
+#     models, AUC 0.87/0.88/0.91/0.91).
+#   * `Subgroup evaluation` writes its fairness figures to the *top level* of
+#     results_figures_final[_NAID]/, not into a variant subdirectory.
+#
+# The id_confusion and fig_rawCBC_misclassifications figures are identical in
+# content between the two RET-He variants (they show a single model each), so
+# without_rethe is used for consistency with the main ID results.
+#
+# Edit this list freely -- it is the source of truth for the sync. The script
+# cross-checks it against sn-article.tex and complains about figures the paper
+# uses that are listed in neither section below.
+
+manuscript_repo: ../Iron-Deficiency-Anaemia---BloodCounts-Paper
+
+figures:
+
+  # --- Ferritin less than 15 (all timepoints) classifier ---
+  - src: outs/figures/ferrlessthan15_alltimepoints_shap_beeswarm_xgboost_HD_FBC_uncorr_alltimepoints.pdf
+    dest: img/ML_explainability/ferrlessthan15_alltimepoints_shap_beeswarm_xgboost_HD_FBC_uncorr_alltimepoints.pdf
+  - src: outs/figures/ferrlessthan15_alltimepoints_shap_beeswarm_xgboost_standard_FBC_alltimepoints.pdf
+    dest: img/ML_explainability/ferrlessthan15_alltimepoints_shap_beeswarm_xgboost_standard_FBC_alltimepoints.pdf
+
+  # --- (WDF gating illustration) ---
+  - src: outs/figures/WDF_gating_illustration.pdf
+    dest: img/WDF_gating_illustration.pdf
+
+  # --- External validation panel ---
+  - src: outs/figures/external_validation/fig_decision_curve.pdf
+    dest: img/external_validation/fig_decision_curve.pdf
+  - src: outs/figures/external_validation/fig_learning_curve.pdf
+    dest: img/external_validation/fig_learning_curve.pdf
+  - src: outs/figures/external_validation/fig_matched_sensitivity.pdf
+    dest: img/external_validation/fig_matched_sensitivity.pdf
+  - src: outs/figures/external_validation/fig_pr.pdf
+    dest: img/external_validation/fig_pr.pdf
+  - src: outs/figures/external_validation/fig_roc.pdf
+    dest: img/external_validation/fig_roc.pdf
+
+  # --- (raw RET scattergram example) ---
+  - src: outs/figures/INTERVAL_cohort-rawRETexample_Sysmex.pdf
+    dest: img/fig_INTERVAL_cohort/INTERVAL_cohort-rawRETexample_Sysmex.pdf
+
+  # --- Make Multi-CBC vs Ferritin at baseline spline plot ---
+  - src: outs/figures/results_figures_final/multi_spline_FBC_ferritin.pdf
+    dest: img/fig_INTERVAL_cohort/multi_spline_FBC_ferritin.pdf
+
+  # --- Make Sankey plot of iron status distribution + tables ---
+  - src: outs/figures/sankey_bl_24m.pdf
+    dest: img/fig_INTERVAL_cohort/sankey_bl_24m.pdf
+
+  # --- Make Hb vs Ferritin at baseline spline plot ---
+  - src: outs/figures/results_figures_final/spline_female_HbFerr_lowinflammation.png
+    dest: img/fig_INTERVAL_cohort/spline_female_HbFerr_lowinflammation.png
+  - src: outs/figures/results_figures_final/spline_male_HbFerr_lowinflammation.png
+    dest: img/fig_INTERVAL_cohort/spline_male_HbFerr_lowinflammation.png
+
+  # --- Make three CBC distribution plots by iron status ---
+  - src: outs/figures/results_figures_final/three_iron_features_plots.pdf
+    dest: img/fig_INTERVAL_cohort/three_iron_features_plots.pdf
+
+  # --- Generate ML results (not-NAID, without RET-He) ---
+  - src: outs/figures/results_figures_final/without_rethe/boxplot.pdf
+    dest: img/fig_ML_results/boxplot.pdf
+  - src: outs/figures/results_figures_final/without_rethe/legend.pdf
+    dest: img/fig_ML_results/legend.pdf
+  - src: outs/figures/results_figures_final/without_rethe/rawCBC_accuracy_by_parameter_range.pdf
+    dest: img/fig_ML_results/rawCBC_accuracy_by_parameter_range.pdf
+  - src: outs/figures/results_figures_final/without_rethe/scatter_ferritin_s_rcbc.pdf
+    dest: img/fig_ML_results/scatter_ferritin_s_rcbc.pdf
+  - src: outs/figures/results_figures_final/without_rethe/test_cal.pdf
+    dest: img/fig_ML_results/test_cal.pdf
+  - src: outs/figures/results_figures_final/without_rethe/test_pr.pdf
+    dest: img/fig_ML_results/test_pr.pdf
+  - src: outs/figures/results_figures_final/without_rethe/test_roc.pdf
+    dest: img/fig_ML_results/test_roc.pdf
+  - src: outs/figures/results_figures_final/without_rethe/test_sens_by_hb_F.pdf
+    dest: img/fig_ML_results/test_sens_by_hb_F.pdf
+  - src: outs/figures/results_figures_final/without_rethe/test_sens_by_hb_M.pdf
+    dest: img/fig_ML_results/test_sens_by_hb_M.pdf
+  - src: outs/figures/results_figures_final/without_rethe/rawCBC_param_distributions_by_classification_outcome_F.pdf
+    dest: img/fig_rawCBC_misclassifications/rawCBC_param_distributions_by_classification_outcome_F.pdf
+  - src: outs/figures/results_figures_final/without_rethe/scatter_ferritin_hb_F.pdf
+    dest: img/fig_rawCBC_misclassifications/scatter_ferritin_hb_F.pdf
+  - src: outs/figures/results_figures_final/without_rethe/scatter_ferritin_hb_F_currentscreening.pdf
+    dest: img/fig_rawCBC_misclassifications/scatter_ferritin_hb_F_currentscreening.pdf
+  - src: outs/figures/results_figures_final/without_rethe/confusion_ehr_heatmap.pdf
+    dest: img/supplementary/id_confusion/confusion_ehr_heatmap.pdf
+  - src: outs/figures/results_figures_final/without_rethe/confusion_hd_heatmap.pdf
+    dest: img/supplementary/id_confusion/confusion_hd_heatmap.pdf
+  - src: outs/figures/results_figures_final/without_rethe/confusion_raw_heatmap.pdf
+    dest: img/supplementary/id_confusion/confusion_raw_heatmap.pdf
+
+  # --- Generate ML results (NAID, without RET-He) ---
+  - src: outs/figures/results_figures_final_NAID/without_rethe/test_pr.pdf
+    dest: img/fig_ML_results_NAID/test_pr.pdf
+  - src: outs/figures/results_figures_final_NAID/without_rethe/test_roc.pdf
+    dest: img/fig_ML_results_NAID/test_roc.pdf
+
+  # --- (PGS distribution figures) ---
+  - src: outs/figures/distribution_figures_pgs_final/MCV_pgs_change_kde.pdf
+    dest: img/fig_PGS_MCV/MCV_pgs_change_kde.pdf
+  - src: outs/figures/distribution_figures_pgs_final/MCV_pgs_dist_boxplot.pdf
+    dest: img/fig_PGS_MCV/MCV_pgs_dist_boxplot.pdf
+  - src: outs/figures/distribution_figures_pgs_final/MCV_pgs_distribution.pdf
+    dest: img/fig_PGS_MCV/MCV_pgs_distribution.pdf
+  - src: outs/figures/distribution_figures_pgs_final/MCV_quartile_legend.pdf
+    dest: img/fig_PGS_MCV/MCV_quartile_legend.pdf
+
+  # --- (raw RBC sample) ---
+  - src: outs/figures/raw_rbc_sample.pdf
+    dest: img/raw_rbc_sample.pdf
+
+  # --- (supplementary ablation figures) ---
+  - src: outs/figures/results_figures_supplementary/legend_ablation.pdf
+    dest: img/supplementary/ablation/legend_ablation.pdf
+  - src: outs/figures/results_figures_supplementary/test_pr_allchannels.pdf
+    dest: img/supplementary/ablation/test_pr_allchannels.pdf
+  - src: outs/figures/results_figures_supplementary/test_pr_nopltf.pdf
+    dest: img/supplementary/ablation/test_pr_nopltf.pdf
+  - src: outs/figures/results_figures_supplementary/test_pr_noret.pdf
+    dest: img/supplementary/ablation/test_pr_noret.pdf
+  - src: outs/figures/results_figures_supplementary/test_pr_noret_nopltf.pdf
+    dest: img/supplementary/ablation/test_pr_noret_nopltf.pdf
+
+  # --- Subgroup evaluation@not_naid ---
+  - src: outs/figures/results_figures_final/fairness_heatmap.pdf
+    dest: img/supplementary/fairness/fairness_heatmap.pdf
+  - src: outs/figures/results_figures_final/subgroup_age.pdf
+    dest: img/supplementary/fairness/subgroup_age.pdf
+  - src: outs/figures/results_figures_final/subgroup_comorbidities.pdf
+    dest: img/supplementary/fairness/subgroup_comorbidities.pdf
+  - src: outs/figures/results_figures_final/subgroup_crp.pdf
+    dest: img/supplementary/fairness/subgroup_crp.pdf
+  - src: outs/figures/results_figures_final/subgroup_sex_menopause.pdf
+    dest: img/supplementary/fairness/subgroup_sex_menopause.pdf
+
+  # --- Subgroup evaluation@naid ---
+  - src: outs/figures/results_figures_final_NAID/fairness_heatmap.pdf
+    dest: img/supplementary/fairness_NAID/fairness_heatmap.pdf
+  - src: outs/figures/results_figures_final_NAID/subgroup_age.pdf
+    dest: img/supplementary/fairness_NAID/subgroup_age.pdf
+  - src: outs/figures/results_figures_final_NAID/subgroup_comorbidities.pdf
+    dest: img/supplementary/fairness_NAID/subgroup_comorbidities.pdf
+  - src: outs/figures/results_figures_final_NAID/subgroup_crp.pdf
+    dest: img/supplementary/fairness_NAID/subgroup_crp.pdf
+  - src: outs/figures/results_figures_final_NAID/subgroup_sex_menopause.pdf
+    dest: img/supplementary/fairness_NAID/subgroup_sex_menopause.pdf
+
+  # --- External validation fairness ---
+  - src: outs/figures/external_validation_fairness/fig_fairness_heatmap.pdf
+    dest: img/supplementary/fairness_external/fig_fairness_heatmap.pdf
+  - src: outs/figures/external_validation_fairness/fig_legend.pdf
+    dest: img/supplementary/fairness_external/fig_legend.pdf
+  - src: outs/figures/external_validation_fairness/fig_subgroup_Barts_age.pdf
+    dest: img/supplementary/fairness_external/fig_subgroup_Barts_age.pdf
+  - src: outs/figures/external_validation_fairness/fig_subgroup_Barts_ancestry.pdf
+    dest: img/supplementary/fairness_external/fig_subgroup_Barts_ancestry.pdf
+  - src: outs/figures/external_validation_fairness/fig_subgroup_Barts_haemoglobinopathy.pdf
+    dest: img/supplementary/fairness_external/fig_subgroup_Barts_haemoglobinopathy.pdf
+  # UCLH labelled age and ancestry only, so there is no haemoglobinopathy panel.
+  - src: outs/figures/external_validation_fairness/fig_subgroup_UCLH_age.pdf
+    dest: img/supplementary/fairness_external/fig_subgroup_UCLH_age.pdf
+  - src: outs/figures/external_validation_fairness/fig_subgroup_UCLH_ancestry.pdf
+    dest: img/supplementary/fairness_external/fig_subgroup_UCLH_ancestry.pdf
+
+  # --- Generate ML results (not-NAID, with RET-He) ---
+  - src: outs/figures/results_figures_final/with_rethe/boxplot.pdf
+    dest: img/supplementary/ml_results_withRetHe/boxplot.pdf
+  - src: outs/figures/results_figures_final/with_rethe/legend.pdf
+    dest: img/supplementary/ml_results_withRetHe/legend.pdf
+  - src: outs/figures/results_figures_final/with_rethe/test_cal.pdf
+    dest: img/supplementary/ml_results_withRetHe/test_cal.pdf
+  - src: outs/figures/results_figures_final/with_rethe/test_pr.pdf
+    dest: img/supplementary/ml_results_withRetHe/test_pr.pdf
+  - src: outs/figures/results_figures_final/with_rethe/test_roc.pdf
+    dest: img/supplementary/ml_results_withRetHe/test_roc.pdf
+  - src: outs/figures/results_figures_final/with_rethe/test_sens_by_hb_F.pdf
+    dest: img/supplementary/ml_results_withRetHe/test_sens_by_hb_F.pdf
+  - src: outs/figures/results_figures_final/with_rethe/test_sens_by_hb_M.pdf
+    dest: img/supplementary/ml_results_withRetHe/test_sens_by_hb_M.pdf
+
+  # --- Generate ML results (NAID, with RET-He) ---
+  - src: outs/figures/results_figures_final_NAID/with_rethe/test_pr.pdf
+    dest: img/supplementary/ml_results_withRetHe_NAID/test_pr.pdf
+  - src: outs/figures/results_figures_final_NAID/with_rethe/test_roc.pdf
+    dest: img/supplementary/ml_results_withRetHe_NAID/test_roc.pdf
+
+  # --- (supplementary R-CBC confusion matrices) ---
+  - src: outs/figures/results_figures_supplementary/rcbc_confusion_matrices/EHR-CBC_A_B_AB_vs_O.pdf
+    dest: img/supplementary/rcbc_confusionmatrices/EHR-CBC_A_B_AB_vs_O.pdf
+  - src: outs/figures/results_figures_supplementary/rcbc_confusion_matrices/EHR-CBC_RhD_factor.pdf
+    dest: img/supplementary/rcbc_confusionmatrices/EHR-CBC_RhD_factor.pdf
+  - src: outs/figures/results_figures_supplementary/rcbc_confusion_matrices/EHR-CBC_genetic_sex.pdf
+    dest: img/supplementary/rcbc_confusionmatrices/EHR-CBC_genetic_sex.pdf
+  - src: outs/figures/results_figures_supplementary/rcbc_confusion_matrices/Full_R-CBC_A_B_AB_vs_O.pdf
+    dest: img/supplementary/rcbc_confusionmatrices/Full_R-CBC_A_B_AB_vs_O.pdf
+  - src: outs/figures/results_figures_supplementary/rcbc_confusion_matrices/Full_R-CBC_RhD_factor.pdf
+    dest: img/supplementary/rcbc_confusionmatrices/Full_R-CBC_RhD_factor.pdf
+  - src: outs/figures/results_figures_supplementary/rcbc_confusion_matrices/Full_R-CBC_genetic_sex.pdf
+    dest: img/supplementary/rcbc_confusionmatrices/Full_R-CBC_genetic_sex.pdf
+  - src: outs/figures/results_figures_supplementary/rcbc_confusion_matrices/No_RET_&_PLT-F_R-CBC_A_B_AB_vs_O.pdf
+    dest: img/supplementary/rcbc_confusionmatrices/No_RET_&_PLT-F_R-CBC_A_B_AB_vs_O.pdf
+  - src: outs/figures/results_figures_supplementary/rcbc_confusion_matrices/No_RET_&_PLT-F_R-CBC_RhD_factor.pdf
+    dest: img/supplementary/rcbc_confusionmatrices/No_RET_&_PLT-F_R-CBC_RhD_factor.pdf
+  - src: outs/figures/results_figures_supplementary/rcbc_confusion_matrices/No_RET_&_PLT-F_R-CBC_genetic_sex.pdf
+    dest: img/supplementary/rcbc_confusionmatrices/No_RET_&_PLT-F_R-CBC_genetic_sex.pdf
+
+  # --- (supplementary Sankey by trial arm) ---
+  - src: outs/figures/results_figures_supplementary/sankey_bl_24m_lowtrialarm.pdf
+    dest: img/supplementary/sankey_bl_24m_lowtrialarm.pdf
+  - src: outs/figures/results_figures_supplementary/sankey_bl_24m_midtrialarm.pdf
+    dest: img/supplementary/sankey_bl_24m_midtrialarm.pdf
+
+# Used by sn-article.tex but not produced by the pipeline: hand-drawn diagrams,
+# Illustrator/Inkscape composites and manually edited figures. Listed so the
+# coverage check stays quiet about them; they are never copied.
+manual:
+  - img/GAM_adjustment_figure_decrypted_UPDATED.pdf
+  - img/INTERVAL_PRISMA-export.pdf
+  - img/ML_explainability/ML_explainability-Force_R-CBC.pdf
+  - img/NeuralNetwork_architecturediagram.pdf
+  - img/StudyDesignFig-withHospitals.pdf
+  - img/fig_INTERVAL_cohort/INTERVAL_cohort-Trialarms.pdf
+  - img/fig_rawCBCpower/RawDataPower-RawCBC_Intro_Nature.pdf
+  - img/fig_rawCBCpower/RawDataPower-RawData_ClassificationPerformance_Plot.pdf
+  - img/fig_rawCBCpower/RawDataPower-VAE_Explainability.pdf
+  - img/interval_ancestry_pc12.png
+  - img/supplementary/multiiron/scatter_multiiron_hb_combined_4x4_F_UPDATED.png
+  - img/supplementary/multiiron/scatter_multiiron_hb_combined_4x4_M_UPDATED.png
