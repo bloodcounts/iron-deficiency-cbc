@@ -372,7 +372,7 @@ part of this release, and the fine-tuned DeepCBC checkpoint is not bundled.
 --------------------------------------------------------------------------------
 
 DeepCBC, the BloodCounts! CBC encoder, is released separately from this
-repository: [DEEPCBC URL]. That release holds the model definition, the
+repository: https://github.com/bloodcounts/DeepCBC-release. That release holds the model definition, the
 fine-tuning, latent-probe and inference scripts, and the pretrained encoder
 checkpoint, with its own README, requirements and licence.
 
