@@ -5,6 +5,7 @@ type: software
 license: MIT
 version: 1.0.0
 date-released: 2026-11-28
+doi: "10.5281/zenodo.24683029"
 repository-code: "https://github.com/bloodcounts/iron-deficiency-cbc"
 authors:
   - family-names: Kreuter
