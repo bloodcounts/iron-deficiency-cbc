@@ -245,7 +245,7 @@ MAIN TEXT
   Fig. 4c     R-CBC force plot
               not code -- composite
 
-  Fig. 5      polygenic score vs MCV distributions
+  Fig. 5      polygenic score vs MCV distributions (not in the manuscript anymore, for details see https://doi.org/10.17863/CAM.130320 chapter 8.1)
               notebook notebooks/pgs_plots.ipynb
 
   Fig. 6      investigation of R-CBC model predictions
