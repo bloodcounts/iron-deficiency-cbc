@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this code, please cite the article and this software release."
-title: "A foundation model for blood enables non-anaemic iron deficiency detection using complete blood count data (this paper), iron_deficiency code repository"
+title: "A foundation model for blood enables non-anaemic iron deficiency detection using complete blood count data"
 type: software
 license: MIT
 version: 1.0.0
